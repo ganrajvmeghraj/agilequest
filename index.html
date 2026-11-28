@@ -1,0 +1,2678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>AgileQuest — Commute-Ready Scrum & Agile Mastery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Identity Services for Direct Google Drive AppData Sync -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            duo: {
+              green: '#58CC02',
+              greenDark: '#46A302',
+              blue: '#1CB0F6',
+              blueDark: '#1899D6',
+              purple: '#CE82FF',
+              purpleDark: '#A55EEA',
+              gold: '#FFC800',
+              goldDark: '#E5B400',
+              red: '#FF4B4B',
+              redDark: '#EA2B2B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px !important;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.3s ease-in-out;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+      #certificate-card {
+        border: 4px solid #0f172a !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-emerald-100 pb-20 md:pb-0">
+
+  <!-- Hidden file input for JSON progress restore -->
+  <input type="file" id="restore-file-input" accept=".json,application/json" class="hidden" onchange="handleRestoreFile(event)" />
+
+  <!-- ========================================================= -->
+  <!-- TOP NAVIGATION BAR (RESPONSIVE MOBILE + DESKTOP)          -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-2.5 no-print">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <!-- Brand + Live Auto-Save Status -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-duo-green border-b-4 border-duo-greenDark flex items-center justify-center text-white font-black text-lg shadow-sm">
+          AQ
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base sm:text-xl tracking-tight text-slate-900 truncate">AgileQuest</span>
+            <!-- Reassuring Live Saved / Cloud Sync Indicator -->
+            <span id="saved-status-pill" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0" title="Automatically saved locally and synced to Google Drive when signed in">
+              <span id="saved-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="saved-status-text">Local Saved</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Scrum Guide 2020 • Google Drive Sync & Offline Ready</p>
+        </div>
+      </div>
+
+      <!-- Desktop Mode Switcher -->
+      <nav class="hidden md:flex bg-slate-100 p-1 rounded-2xl border border-slate-200" aria-label="Primary Workspace Switcher">
+        <button id="tab-app" onclick="switchView('app')" class="px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-slate-900 shadow-sm flex items-center gap-2">
+          <span>Learning App</span>
+        </button>
+        <button id="tab-dashboard" onclick="switchView('dashboard')" class="px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>Web Dashboard</span>
+        </button>
+      </nav>
+
+      <!-- Gamification HUD Stats -->
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <!-- Quick Google Drive Sign-In / Sync Pill -->
+        <button id="header-google-btn" onclick="handleHeaderCloudClick()" class="flex items-center gap-1.5 bg-white hover:bg-slate-50 border-2 border-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-slate-700 shadow-xs transition shrink-0" title="Sync progress across phone and laptop via Google Drive">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span id="header-google-label" class="hidden sm:inline">Drive Sync</span>
+        </button>
+
+        <!-- Streak -->
+        <div class="flex items-center gap-1 bg-amber-50 border border-amber-200 px-2 sm:px-2.5 py-1.5 rounded-xl" title="Daily Learning Streak">
+          <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"/></svg>
+          <span id="hud-streak" class="font-extrabold text-xs sm:text-sm text-amber-700">1</span>
+        </div>
+
+        <!-- XP -->
+        <div class="flex items-center gap-1 bg-sky-50 border border-sky-200 px-2 sm:px-2.5 py-1.5 rounded-xl" title="Total Experience Points">
+          <svg class="w-4 h-4 text-sky-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <span id="hud-xp" class="font-extrabold text-xs sm:text-sm text-sky-700">0 XP</span>
+        </div>
+
+        <!-- Settings & Backup Gear Button -->
+        <button onclick="openSettingsModal()" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition min-w-[40px] min-h-[40px] flex items-center justify-center" title="Cloud Sync, Backup & Profile Settings" aria-label="Settings and Backup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: MOBILE-FIRST LEARNING APP VIEW                    -->
+  <!-- ========================================================= -->
+  <main id="view-app" class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-5 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- Left/Main Column: Resume Banner + Commute Mode + Curriculum Path -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- HERO RESUME WHERE YOU STOPPED & COMMUTE EXPRESS CARD -->
+        <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-700/70 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                <span>Continue Learning</span>
+                <span id="hero-overall-pct">0% Complete</span>
+              </div>
+              <h1 id="resume-lesson-title" class="text-xl sm:text-2xl font-black tracking-tight text-white">
+                Agile Manifesto & Values
+              </h1>
+              <p id="resume-lesson-subtitle" class="text-xs sm:text-sm text-slate-300">
+                Tier 1 • 4 interactive challenges • ~3 mins
+              </p>
+            </div>
+
+            <button onclick="resumeNextLesson()" class="btn-3d w-full sm:w-auto min-h-[52px] bg-duo-green hover:bg-emerald-500 text-white font-black text-sm sm:text-base px-6 py-3 rounded-2xl border-b-4 border-duo-greenDark shadow-md flex items-center justify-center gap-2 shrink-0">
+              <span>Resume Session</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+
+          <!-- Progress Bar across entire curriculum -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-[11px] font-bold text-slate-300">
+              <span id="hero-completed-count">0 of 13 Modules Mastered</span>
+              <span id="hero-tier-rank">Rank: Agile Novice</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-700/80 rounded-full overflow-hidden">
+              <div id="hero-progress-bar" class="h-full bg-duo-green rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Commute Quick-Launch Strip (Thumb-friendly 48px+ targets) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <button onclick="startCommuteExpressDrill()" class="btn-3d min-h-[48px] bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl px-3.5 py-2.5 text-left flex items-center gap-3 transition">
+              <span class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center font-black text-base shrink-0">⚡</span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">Commute Express</div>
+                <div class="text-[11px] text-slate-300 truncate">5 rapid questions • 2 min</div>
+              </div>
+            </button>
+
+            <button onclick="startSpacedRepetitionSession()" class="btn-3d min-h-[48px] bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl px-3.5 py-2.5 text-left flex items-center gap-3 transition">
+              <span class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center font-black text-base shrink-0">🧠</span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">Weak-Spot Drill</div>
+                <div id="commute-due-label" class="text-[11px] text-slate-300 truncate">0 items queued</div>
+              </div>
+            </button>
+
+            <button onclick="startPlacementCheck()" class="btn-3d min-h-[48px] bg-white/10 hover:bg-white/15 border border-white/15 rounded-2xl px-3.5 py-2.5 text-left flex items-center gap-3 transition">
+              <span class="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center font-black text-base shrink-0">🎯</span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">Placement Check</div>
+                <div class="text-[11px] text-slate-300 truncate">Test out of Tier 1</div>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Tier Curriculum Containers -->
+        <div id="curriculum-container" class="space-y-8">
+          <!-- Dynamically populated by JS -->
+        </div>
+      </div>
+
+      <!-- Right Column: Rank, Daily Quests & Google Drive Cloud Sync / Backup -->
+      <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
+        <!-- Learner Rank Card -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Current Mastery Rank</span>
+            <span id="rank-badge-pill" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Level 1</span>
+          </div>
+          <div class="flex items-center gap-3.5 mb-4">
+            <div id="rank-icon" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-2xl font-black shadow-sm shrink-0">
+              🌱
+            </div>
+            <div>
+              <h3 id="rank-title" class="font-extrabold text-lg text-slate-900">Agile Novice</h3>
+              <p id="rank-next-text" class="text-xs text-slate-500">150 XP to Scrum Practitioner</p>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+            <div id="rank-progress-bar" class="h-full bg-duo-green rounded-full transition-all duration-500" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <!-- Daily Quests Card -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-slate-900">Daily Commute Quests</h3>
+            <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full">Auto-Saved</span>
+          </div>
+          <div id="daily-quests-list" class="space-y-4">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+
+        <!-- Google Drive Cloud Sync & Backup Card -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
+              <svg class="w-5 h-5" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+              </svg>
+              <span>Google Drive Sync</span>
+            </h3>
+            <span id="sidebar-cloud-badge" class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">Not Connected</span>
+          </div>
+          <p id="sidebar-cloud-desc" class="text-xs text-slate-500 leading-relaxed">
+            Sign in with Google to auto-sync your XP, streak, and completed modules across phone and laptop privately in your Drive AppData folder.
+          </p>
+          <div id="sidebar-cloud-actions" class="space-y-2">
+            <button onclick="signInWithGoogleDrive()" class="btn-3d w-full min-h-[48px] bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-b-4 border-indigo-800 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 bg-white rounded-full p-0.5" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+              </svg>
+              <span>Sign in with Google Drive</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+            <button onclick="downloadBackupJson()" class="btn-3d min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-[11px] px-2.5 py-2 rounded-xl border-b-2 border-slate-300 flex items-center justify-center gap-1">
+              <span>Backup (.json)</span>
+            </button>
+            <button onclick="triggerRestoreFilePicker()" class="btn-3d min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-[11px] px-2.5 py-2 rounded-xl border-b-2 border-slate-300 flex items-center justify-center gap-1">
+              <span>Restore (.json)</span>
+            </button>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: WEB ANALYTICS & PORTFOLIO DASHBOARD               -->
+  <!-- ========================================================= -->
+  <main id="view-dashboard" class="hidden flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-6 sm:py-8">
+    <div class="space-y-6 sm:space-y-8">
+      <!-- Dashboard Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Companion Web Dashboard</span>
+          <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Agile Mastery & Readiness Analytics</h1>
+          <p class="text-sm text-slate-500 mt-1">Track PSM I / Scrum Guide competency domains, review missed concepts, and sync across devices.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="switchView('app')" class="btn-3d min-h-[48px] bg-duo-green text-white font-extrabold text-sm px-5 py-2.5 rounded-2xl border-b-4 border-duo-greenDark">
+            Back to Practice
+          </button>
+        </div>
+      </div>
+
+      <!-- Top KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 no-print">
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-4 sm:p-5">
+          <span class="text-xs font-bold text-slate-400 uppercase">Total XP Earned</span>
+          <div id="dash-xp" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">0 XP</div>
+          <span id="dash-rank-sub" class="text-xs font-semibold text-emerald-600 mt-1 inline-block">Agile Novice</span>
+        </div>
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-4 sm:p-5">
+          <span class="text-xs font-bold text-slate-400 uppercase">Modules Completed</span>
+          <div id="dash-lessons" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">0 / 13</div>
+          <span id="dash-completion-pct" class="text-xs font-semibold text-sky-600 mt-1 inline-block">0% Curriculum</span>
+        </div>
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-4 sm:p-5">
+          <span class="text-xs font-bold text-slate-400 uppercase">Diagnostic Accuracy</span>
+          <div id="dash-accuracy" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">—</div>
+          <span class="text-xs font-semibold text-slate-500 mt-1 inline-block">PSM I Target: 85%+</span>
+        </div>
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-4 sm:p-5">
+          <span class="text-xs font-bold text-slate-400 uppercase">Spaced Review Queue</span>
+          <div id="dash-due" class="text-2xl sm:text-3xl font-black text-amber-600 mt-1">0 Items</div>
+          <span class="text-xs font-semibold text-slate-500 mt-1 inline-block">Active Recall Deck</span>
+        </div>
+      </div>
+
+      <!-- Middle Row: Competency Heatmap + 7-Day XP Velocity -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
+        <!-- Competency Heatmap -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Scrum Competency Heatmap</h2>
+              <p class="text-xs text-slate-500">Live mastery breakdown across the 2020 Scrum Guide domains</p>
+            </div>
+            <span class="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">5 Core Pillars</span>
+          </div>
+          <div id="competency-bars" class="space-y-4">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+
+        <!-- XP Activity & Velocity Bar Chart -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-lg font-extrabold text-slate-900">7-Day XP Activity</h2>
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Goal: 50 XP/day</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-6">Short daily commute drills build lasting exam & interview intuition.</p>
+          </div>
+          <div id="dash-xp-chart" class="h-44 flex items-end justify-between gap-2 pt-6 border-b border-slate-200 px-2">
+            <!-- Dynamically rendered bars -->
+          </div>
+          <div id="dash-xp-labels" class="flex justify-between text-[11px] font-bold text-slate-400 pt-2 px-2">
+            <!-- Day labels -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Drive Cloud Sync & Data Portability Section -->
+      <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 space-y-4 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+                Google Drive AppData Sync
+              </span>
+              <span id="dash-cloud-status-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                Not Signed In (Local Storage Active)
+              </span>
+            </div>
+            <h2 class="text-lg font-extrabold text-slate-900">Cross-Device Cloud Sync (Phone ↔ Laptop)</h2>
+            <p id="dash-cloud-detail" class="text-xs text-slate-500 max-w-2xl">
+              Pre-configured with your Google Cloud OAuth Client ID. AgileQuest saves <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-[11px]">agilequest_progress.json</code> inside your private Google Drive <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-[11px]">appDataFolder</code>—never touching your personal Drive documents.
+            </p>
+          </div>
+          <div id="dash-cloud-buttons" class="flex flex-wrap gap-2.5 shrink-0">
+            <button onclick="signInWithGoogleDrive()" class="btn-3d min-h-[48px] bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-2xl border-b-4 border-indigo-800 flex items-center gap-2">
+              <span>Sign in with Google Drive</span>
+            </button>
+            <button onclick="downloadBackupJson()" class="btn-3d min-h-[48px] bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-b-4 border-slate-950 flex items-center gap-2">
+              <span>Download Backup (.json)</span>
+            </button>
+            <button onclick="triggerRestoreFilePicker()" class="btn-3d min-h-[48px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-b-4 border-slate-300 flex items-center gap-2">
+              <span>Restore (.json)</span>
+            </button>
+            <button onclick="openResetConfirmModal()" class="btn-3d min-h-[48px] bg-white hover:bg-rose-50 text-rose-600 border-2 border-rose-200 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-b-4">
+              Reset
+            </button>
+          </div>
+        </div>
+        <div id="file-protocol-warning" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 text-xs text-amber-950 leading-relaxed">
+          <strong>Heads up on local file opening (<code class="font-mono">file://</code>):</strong> Google OAuth requires the page to be opened via an authorized web origin (<code class="font-mono">http://localhost</code> or <code class="font-mono">https://</code> such as GitHub Pages/Vercel). Your local progress still auto-saves right now, and you can sign in with Google as soon as you open this file over <code class="font-mono">http://localhost</code> or your hosted URL.
+        </div>
+      </div>
+
+      <!-- Bottom Row: Badges Showcase + Spaced Repetition Queue + Printable Certificate -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Milestone Badges -->
+        <div class="lg:col-span-6 bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 space-y-4 no-print">
+          <h2 class="text-lg font-extrabold text-slate-900">Unlocked Milestone Badges</h2>
+          <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+
+        <!-- Spaced Repetition Review Queue & Certificate -->
+        <div class="lg:col-span-6 space-y-6">
+          <!-- Review Queue Card -->
+          <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 space-y-4 no-print">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Adaptive Review Queue</h2>
+                <p class="text-xs text-slate-500">Questions you missed stay queued until answered right twice</p>
+              </div>
+              <button onclick="startSpacedRepetitionSession()" id="btn-review-now" class="btn-3d min-h-[44px] bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-xs px-4 py-2 rounded-xl border-b-4 border-amber-600">
+                Drill Now
+              </button>
+            </div>
+            <div id="review-queue-list" class="space-y-2.5 max-h-48 overflow-y-auto pr-1">
+              <!-- Dynamically rendered -->
+            </div>
+          </div>
+
+          <!-- Printable Certificate Preview -->
+          <div id="certificate-card" class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-6 border-2 border-slate-700 shadow-lg relative overflow-hidden">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">AgileQuest Verified Record</span>
+                <h3 class="text-xl font-black mt-1">Scrum & Agile Practitioner</h3>
+                <p id="cert-learner-name" class="text-sm text-slate-300 mt-1">Issued to: Agile Practitioner</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 font-black text-lg shrink-0">
+                ★
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs text-slate-400">
+                Status: <span id="cert-status-label" class="font-bold text-emerald-400">In Progress (Complete Tier 2 to Unlock)</span>
+              </div>
+              <button onclick="window.print()" class="no-print min-h-[40px] bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                Print / Save PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR (THUMB-OPTIMIZED)            -->
+  <!-- ========================================================= -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5 flex items-center justify-around no-print" aria-label="Mobile Navigation">
+    <button id="mob-nav-app" onclick="switchView('app')" class="flex-1 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-emerald-700 bg-emerald-50 font-extrabold text-[11px]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+      <span>Learn Path</span>
+    </button>
+    <button onclick="startCommuteExpressDrill()" class="flex-1 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-sky-700 hover:bg-sky-50 font-extrabold text-[11px]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      <span>3-Min Drill</span>
+    </button>
+    <button id="mob-nav-dashboard" onclick="switchView('dashboard')" class="flex-1 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-600 hover:bg-slate-100 font-extrabold text-[11px]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      <span>Dashboard</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- FULL-SCREEN INTERACTIVE LESSON & ROLE-PLAY PLAYER MODAL   -->
+  <!-- ========================================================= -->
+  <div id="lesson-modal" class="fixed inset-0 z-50 hidden bg-white flex flex-col">
+    <!-- Top Bar with Progress & Exit -->
+    <div class="max-w-3xl w-full mx-auto px-4 sm:px-6 pt-4 pb-2 flex items-center gap-3">
+      <button onclick="closeLessonModal()" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold text-xl transition" aria-label="Close Lesson">
+        ✕
+      </button>
+      <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden">
+        <div id="lesson-progress-bar" class="h-full bg-duo-green rounded-full transition-all duration-300" style="width: 20%"></div>
+      </div>
+      <div id="lesson-step-counter" class="text-xs font-extrabold text-slate-500 min-w-[3rem] text-right">
+        1 / 4
+      </div>
+    </div>
+
+    <!-- Boss Battle Simulation Meters (Visible only during Boss Battle) -->
+    <div id="boss-meters-bar" class="hidden max-w-3xl w-full mx-auto px-4 sm:px-6 py-2">
+      <div class="bg-slate-900 text-white rounded-2xl p-3 grid grid-cols-3 gap-3 text-center">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Team Morale</div>
+          <div class="w-full h-2 bg-slate-700 rounded-full mt-1 overflow-hidden">
+            <div id="meter-morale" class="h-full bg-emerald-400 transition-all" style="width: 75%"></div>
+          </div>
+          <div id="val-morale" class="text-xs font-extrabold text-emerald-300 mt-1">75%</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Sprint Value</div>
+          <div class="w-full h-2 bg-slate-700 rounded-full mt-1 overflow-hidden">
+            <div id="meter-value" class="h-full bg-sky-400 transition-all" style="width: 70%"></div>
+          </div>
+          <div id="val-value" class="text-xs font-extrabold text-sky-300 mt-1">70%</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Empiricism</div>
+          <div class="w-full h-2 bg-slate-700 rounded-full mt-1 overflow-hidden">
+            <div id="meter-empiricism" class="h-full bg-amber-400 transition-all" style="width: 80%"></div>
+          </div>
+          <div id="val-empiricism" class="text-xs font-extrabold text-amber-300 mt-1">80%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Question / Scenario Canvas -->
+    <div id="lesson-body" class="flex-1 overflow-y-auto max-w-2xl w-full mx-auto px-4 sm:px-6 py-4 flex flex-col justify-center">
+      <!-- Dynamically injected -->
+    </div>
+
+    <!-- Bottom Action / Instant Coaching Feedback Drawer -->
+    <div id="lesson-footer" class="border-t-2 border-slate-200 bg-white px-4 sm:px-6 py-4 transition-colors">
+      <div class="max-w-2xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+        <div id="feedback-box" class="hidden flex-1 animate-pop">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon" class="w-9 h-9 rounded-full flex items-center justify-center font-black text-white shrink-0 mt-0.5">✓</div>
+            <div>
+              <h4 id="feedback-title" class="font-extrabold text-base">Spot on!</h4>
+              <p id="feedback-text" class="text-xs sm:text-sm mt-0.5 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+        <div id="footer-spacer" class="hidden sm:block flex-1"></div>
+        <button id="lesson-primary-btn" onclick="handleLessonPrimaryAction()" disabled class="btn-3d w-full sm:w-auto min-w-[170px] min-h-[52px] bg-slate-200 text-slate-400 font-extrabold text-sm uppercase tracking-wider px-6 py-3.5 rounded-2xl border-b-4 border-slate-300 cursor-not-allowed">
+          Check Answer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SETTINGS, CLOUD SYNC & PROFILE MODAL                      -->
+  <!-- ========================================================= -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl border-2 border-slate-200 p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Cloud Sync, Profile & Backup</h3>
+        <button onclick="closeSettingsModal()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 font-bold">✕</button>
+      </div>
+
+      <!-- Google Drive Cloud Sync Box -->
+      <div class="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="font-extrabold text-sm text-indigo-950">Google Drive Auto-Sync</div>
+          <span id="modal-cloud-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">Ready</span>
+        </div>
+        <p id="modal-cloud-status-text" class="text-xs text-slate-600 leading-relaxed">
+          Sign in with your Google account to sync progress automatically across your phone and laptop.
+        </p>
+        <div id="modal-cloud-btn-group" class="flex flex-wrap gap-2">
+          <button onclick="signInWithGoogleDrive()" class="btn-3d flex-1 min-h-[46px] bg-indigo-600 text-white font-extrabold text-xs px-4 py-2 rounded-xl border-b-4 border-indigo-800">
+            Sign in with Google
+          </button>
+        </div>
+        <div class="pt-2 border-t border-indigo-200/70">
+          <label class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-800 mb-1">Google OAuth Client ID</label>
+          <div class="flex gap-1.5">
+            <input id="settings-client-id-input" type="text" class="flex-1 min-h-[38px] bg-white border border-indigo-200 rounded-xl px-2.5 py-1.5 text-[11px] font-mono text-slate-700 focus:outline-none focus:border-indigo-500" />
+            <button onclick="saveCustomClientId()" class="btn-3d bg-slate-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-xl border-b-2 border-slate-950">Update</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Display Name (for Certificate)</label>
+        <div class="flex gap-2">
+          <input id="settings-name-input" type="text" placeholder="Enter your name" class="flex-1 min-h-[46px] border-2 border-slate-200 rounded-xl px-3.5 py-2 text-sm font-semibold focus:outline-none focus:border-emerald-500" />
+          <button onclick="saveLearnerNameFromSettings()" class="btn-3d min-h-[46px] bg-emerald-600 text-white font-bold text-xs px-4 py-2 rounded-xl border-b-4 border-emerald-800">Save</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+        <div>
+          <div class="font-bold text-sm text-slate-800">Offline File Backup (.json)</div>
+          <div class="text-xs text-slate-500 mt-0.5">Optional manual snapshot you can save or restore anytime.</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="downloadBackupJson()" class="btn-3d min-h-[46px] bg-slate-900 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-4 border-slate-950">
+            Download (.json)
+          </button>
+          <button onclick="triggerRestoreFilePicker()" class="btn-3d min-h-[46px] bg-white text-slate-800 border-2 border-slate-300 font-extrabold text-xs px-3 py-2 rounded-xl border-b-4">
+            Restore (.json)
+          </button>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-200 pt-4 flex items-center justify-between">
+        <div>
+          <div class="font-bold text-sm text-rose-700">Reset All Progress</div>
+          <div class="text-xs text-slate-500">Clears XP, completed lessons & queue</div>
+        </div>
+        <button onclick="closeSettingsModal(); openResetConfirmModal();" class="btn-3d min-h-[44px] bg-white hover:bg-rose-50 text-rose-600 border-2 border-rose-200 font-extrabold text-xs px-3.5 py-2 rounded-2xl border-b-4">
+          Reset Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- CUSTOM CONFIRM RESET MODAL (NO NATIVE confirm() USED)     -->
+  <!-- ========================================================= -->
+  <div id="reset-confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl border-2 border-slate-200 p-6 shadow-xl space-y-4 text-center animate-pop">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-2xl font-black">!</div>
+      <h3 class="text-lg font-extrabold text-slate-900">Reset Saved Progress?</h3>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        This will clear all stored XP, completed lessons, badges, and your spaced repetition queue from this browser. Download a backup first if you want to keep a copy.
+      </p>
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeResetConfirmModal()" class="btn-3d flex-1 min-h-[48px] bg-slate-100 text-slate-800 font-extrabold text-xs py-3 rounded-2xl border-b-4 border-slate-300">
+          Cancel
+        </button>
+        <button onclick="executeFullReset()" class="btn-3d flex-1 min-h-[48px] bg-rose-600 text-white font-extrabold text-xs py-3 rounded-2xl border-b-4 border-rose-800">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-xs sm:text-sm font-bold flex items-center justify-center md:justify-start gap-2.5 animate-pop">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-message">Saved!</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC, CURRICULUM & CLOUD SYNC                -->
+  <!-- ========================================================= -->
+  <script>
+    // =========================================================================
+    // 1. CURRICULUM & QUESTION BANK (2020 SCRUM GUIDE ALIGNED)
+    // =========================================================================
+    const CURRICULUM = [
+      {
+        tier: 1,
+        title: "Tier 1: Agile Foundations",
+        subtitle: "Values, empirical process control, and choosing between Scrum and Kanban.",
+        color: "emerald",
+        lessons: [
+          {
+            id: "t1-l1",
+            title: "Agile Manifesto & Values",
+            type: "Theory & Values",
+            xp: 40,
+            duration: "3 min",
+            questions: [
+              {
+                id: "q-m1",
+                domain: "Agile Mindset & Empiricism",
+                kind: "mcq",
+                prompt: "A vendor demands six months of comprehensive documentation before showing working software. Which Agile Manifesto value directly addresses this?",
+                options: [
+                  "Working software over comprehensive documentation",
+                  "Processes and tools over individuals and interactions",
+                  "Following a strict baseline plan over responding to change",
+                  "Contract negotiation over customer collaboration"
+                ],
+                correct: 0,
+                explanation: "Agile values working software as the primary measure of progress. Documentation still exists when useful, but never at the expense of delivering tangible value early."
+              },
+              {
+                id: "q-m2",
+                domain: "Agile Mindset & Empiricism",
+                kind: "classify",
+                prompt: "Sort each workplace behavior into 'Agile Mindset' or 'Traditional Waterfall'.",
+                items: [
+                  { text: "Releasing a usable increment every two weeks for user feedback", bucket: "agile" },
+                  { text: "Locking all requirements upfront for a 12-month build", bucket: "waterfall" },
+                  { text: "Welcoming changing requirements late in development for customer advantage", bucket: "agile" },
+                  { text: "Deferring testing until all coding phases are 100% finished", bucket: "waterfall" }
+                ],
+                explanation: "Agile embraces iterative delivery, continuous testing, and welcoming change to maximize customer value rather than rigid upfront prediction."
+              },
+              {
+                id: "q-m3",
+                domain: "Agile Mindset & Empiricism",
+                kind: "mcq",
+                prompt: "What does the Agile Manifesto say about the items on the right side of its value statements (e.g., processes, tools, plans)?",
+                options: [
+                  "While there is value in the items on the right, we value the items on the left more",
+                  "The items on the right are completely forbidden in Agile teams",
+                  "The items on the right are more important for enterprise teams",
+                  "Both sides carry equal priority at all times"
+                ],
+                correct: 0,
+                explanation: "Agile does not eliminate plans, tools, or documentation—it simply prioritizes individuals, working software, customer collaboration, and adaptability above them."
+              }
+            ]
+          },
+          {
+            id: "t1-l2",
+            title: "The 3 Pillars of Empiricism",
+            type: "Core Theory",
+            xp: 45,
+            duration: "3 min",
+            questions: [
+              {
+                id: "q-e1",
+                domain: "Agile Mindset & Empiricism",
+                kind: "mcq",
+                prompt: "Scrum is founded on empiricism. Which three pillars uphold every implementation of empirical process control?",
+                options: [
+                  "Transparency, Inspection, and Adaptation",
+                  "Velocity, Burn-down, and Capacity",
+                  "Planning, Execution, and Sign-off",
+                  "Scope, Schedule, and Budget"
+                ],
+                correct: 0,
+                explanation: "Empiricism asserts that knowledge comes from experience and making decisions based on what is observed—supported by Transparency, Inspection, and Adaptation."
+              },
+              {
+                id: "q-e2",
+                domain: "Agile Mindset & Empiricism",
+                kind: "scenario",
+                role: "Scrum Master",
+                context: "Your team marks tasks 'Done' even though integration tests haven't been run yet. Stakeholders assume features are ready to ship.",
+                prompt: "Which empirical pillar is compromised first, and what is your best coaching move?",
+                options: [
+                  "Transparency is broken; establish a shared Definition of Done so 'Done' means the same thing to everyone",
+                  "Velocity is too low; ask Developers to work overtime this weekend",
+                  "Adaptation is missing; cancel the Sprint Review",
+                  "Add a separate QA sign-off phase after the Sprint ends"
+                ],
+                correct: 0,
+                explanation: "Inspection without transparency is misleading and wasteful. A clear Definition of Done creates shared transparency into what quality standards every Increment must meet."
+              },
+              {
+                id: "q-e3",
+                domain: "Agile Mindset & Empiricism",
+                kind: "mcq",
+                prompt: "Which five Scrum Values give direction to the Scrum Team with regard to their work, actions, and behavior?",
+                options: [
+                  "Commitment, Focus, Openness, Respect, and Courage",
+                  "Speed, Efficiency, Predictability, Authority, and Compliance",
+                  "Trust, Autonomy, Delegation, Reporting, and Escalation",
+                  "Planning, Coding, Testing, Deploying, and Reviewing"
+                ],
+                correct: 0,
+                explanation: "Successful use of Scrum depends on people becoming more proficient in living five values: Commitment, Focus, Openness, Respect, and Courage."
+              }
+            ]
+          },
+          {
+            id: "t1-l3",
+            title: "Scrum vs. Kanban",
+            type: "Framework Choice",
+            xp: 45,
+            duration: "3 min",
+            questions: [
+              {
+                id: "q-k1",
+                domain: "Agile Mindset & Empiricism",
+                kind: "mcq",
+                prompt: "An IT operations support desk handles unpredictable, urgent production incidents every day with no fixed two-week cadence. Which approach fits best?",
+                options: [
+                  "Kanban with explicit Work-In-Progress (WIP) limits and continuous flow",
+                  "Strict fixed-scope Sprints where no urgent ticket can enter for 3 weeks",
+                  "Annual Waterfall release cycles",
+                  "Eliminating prioritization so tickets are worked randomly"
+                ],
+                correct: 0,
+                explanation: "Kanban excels in continuous-flow support environments where incoming priorities shift hour-by-hour, using WIP limits to prevent multitasking bottlenecks."
+              },
+              {
+                id: "q-k2",
+                domain: "Agile Mindset & Empiricism",
+                kind: "classify",
+                prompt: "Classify each practice under 'Scrum Framework' or 'Kanban Method'.",
+                items: [
+                  { text: "Timeboxed Sprints of one month or less with a Sprint Goal", bucket: "agile" },
+                  { text: "Continuous pull flow governed by column WIP limits without mandatory iterations", bucket: "waterfall" },
+                  { text: "Three defined accountabilities: Product Owner, Scrum Master, Developers", bucket: "agile" },
+                  { text: "Measuring Cycle Time and Throughput across flow columns", bucket: "waterfall" }
+                ],
+                explanation: "Scrum structures work into timeboxed Sprints with defined accountabilities and events, while Kanban optimizes continuous flow using WIP limits and cycle-time metrics."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        tier: 2,
+        title: "Tier 2: The Scrum Framework",
+        subtitle: "Master the 3 accountabilities, 5 events, and 3 artifacts with their commitments.",
+        color: "sky",
+        lessons: [
+          {
+            id: "t2-l1",
+            title: "Scrum Team Accountabilities",
+            type: "Roles & Ownership",
+            xp: 50,
+            duration: "4 min",
+            questions: [
+              {
+                id: "q-r1",
+                domain: "Accountabilities",
+                kind: "mcq",
+                prompt: "Who is strictly accountable for maximizing the value of the product resulting from the work of the Scrum Team?",
+                options: [
+                  "The Product Owner (one person, not a committee)",
+                  "The Scrum Master",
+                  "The Project Sponsor",
+                  "The Tech Lead alone"
+                ],
+                correct: 0,
+                explanation: "The Product Owner is one person accountable for maximizing product value and effective Product Backlog management."
+              },
+              {
+                id: "q-r2",
+                domain: "Accountabilities",
+                kind: "scenario",
+                role: "Product Owner",
+                context: "During Sprint Planning, the Product Owner tells the Developers exactly how many hours each database task should take and assigns tasks to individuals.",
+                prompt: "How does this violate the 2020 Scrum Guide?",
+                options: [
+                  "Developers are self-managing and decide how to turn Product Backlog items into Increments",
+                  "The Scrum Master is supposed to assign coding tasks to Developers",
+                  "Task breakdown must be approved by external stakeholders first",
+                  "It doesn't—the Product Owner manages daily Developer tasks"
+                ],
+                correct: 0,
+                explanation: "The Product Owner owns the 'what' and 'why' (Product Backlog & value), while Developers are self-managing professionals who own the 'how' and Sprint Backlog plan."
+              },
+              {
+                id: "q-r3",
+                domain: "Accountabilities",
+                kind: "mcq",
+                prompt: "In the 2020 Scrum Guide, what is the recommended size for a Scrum Team?",
+                options: [
+                  "Typically 10 or fewer people",
+                  "At least 15 to 25 people",
+                  "Exactly 7 people plus 3 managers",
+                  "Unlimited size as long as there are two Scrum Masters"
+                ],
+                correct: 0,
+                explanation: "A Scrum Team is small enough to remain nimble and large enough to complete significant work within a Sprint—typically 10 or fewer people."
+              }
+            ]
+          },
+          {
+            id: "t2-l2",
+            title: "Sprint & Sprint Planning",
+            type: "Events & Timeboxes",
+            xp: 50,
+            duration: "4 min",
+            questions: [
+              {
+                id: "q-sp1",
+                domain: "Scrum Events",
+                kind: "mcq",
+                prompt: "What are the three core topics addressed during Sprint Planning?",
+                options: [
+                  "Why is this Sprint valuable? What can be Done this Sprint? How will the chosen work get done?",
+                  "Who was late yesterday? Why was velocity down? Who gets promoted?",
+                  "Budget sign-off, legal audit, and annual roadmap freeze",
+                  "Retrospective actions, bug triage, and HR capacity forms"
+                ],
+                correct: 0,
+                explanation: "Sprint Planning answers Why (Sprint Goal), What (selecting Product Backlog items), and How (planning actionable work to create a Done Increment)."
+              },
+              {
+                id: "q-sp2",
+                domain: "Scrum Events",
+                kind: "mcq",
+                prompt: "What is the maximum timebox for Sprint Planning in a one-month Sprint (and usually shorter for shorter Sprints)?",
+                options: [
+                  "8 hours",
+                  "15 minutes",
+                  "3 hours",
+                  "24 hours"
+                ],
+                correct: 0,
+                explanation: "Sprint Planning is timeboxed to a maximum of eight hours for a one-month Sprint. For a two-week Sprint, teams typically take 4 hours or less."
+              },
+              {
+                id: "q-sp3",
+                domain: "Scrum Events",
+                kind: "mcq",
+                prompt: "Who has the authority to cancel a Sprint if the Sprint Goal becomes obsolete?",
+                options: [
+                  "Only the Product Owner",
+                  "Any Developer who feels blocked",
+                  "The Scrum Master alone",
+                  "External vendors"
+                ],
+                correct: 0,
+                explanation: "A Sprint could be cancelled if the Sprint Goal becomes obsolete. Only the Product Owner has the authority to cancel the Sprint."
+              }
+            ]
+          },
+          {
+            id: "t2-l3",
+            title: "Daily Scrum Mastery",
+            type: "Role-Play Scenario",
+            xp: 55,
+            duration: "4 min",
+            questions: [
+              {
+                id: "q-ds1",
+                domain: "Scrum Events",
+                kind: "scenario",
+                role: "Scrum Master",
+                context: "Your team's Daily Scrum takes 40 minutes every morning. Developers line up to give status reports to you while you update Jira.",
+                prompt: "What is the single best coaching intervention?",
+                options: [
+                  "Remind Developers the 15-minute event is for them to inspect progress toward the Sprint Goal and adapt their daily plan together",
+                  "Take over running the board faster so you can read every ticket in 15 minutes",
+                  "Invite senior executives so Developers feel pressured to speak briefly",
+                  "Cancel the Daily Scrum and replace it with an email status update"
+                ],
+                correct: 0,
+                explanation: "The Daily Scrum is a 15-minute event for the Developers—not a status report to the Scrum Master. Developers choose whatever structure focuses on progress toward the Sprint Goal."
+              },
+              {
+                id: "q-ds2",
+                domain: "Scrum Events",
+                kind: "mcq",
+                prompt: "If the Product Owner or Scrum Master are actively working on items in the Sprint Backlog, how do they participate in the Daily Scrum?",
+                options: [
+                  "They participate as Developers",
+                  "They chair the meeting and assign tasks",
+                  "They are still barred from speaking",
+                  "They extend the timebox to 30 minutes"
+                ],
+                correct: 0,
+                explanation: "Per the 2020 Scrum Guide, if the Product Owner or Scrum Master are actively working on items in the Sprint Backlog, they participate as Developers."
+              }
+            ]
+          },
+          {
+            id: "t2-l4",
+            title: "Sprint Review & Retrospective",
+            type: "Inspect & Adapt",
+            xp: 55,
+            duration: "4 min",
+            questions: [
+              {
+                id: "q-sr1",
+                domain: "Scrum Events",
+                kind: "mcq",
+                prompt: "What is the true purpose of the Sprint Review?",
+                options: [
+                  "Inspect the outcome of the Sprint with stakeholders and determine future adaptations to the Product Backlog",
+                  "A formal sign-off gate where stakeholders approve or reject Developer performance",
+                  "A PowerPoint presentation without showing working software",
+                  "Discussing team interpersonal conflicts and internal workflow tools"
+                ],
+                correct: 0,
+                explanation: "The Sprint Review is a working session—not a presentation—where the Scrum Team and stakeholders inspect what was accomplished and collaborate on what to do next."
+              },
+              {
+                id: "q-sr2",
+                domain: "Scrum Events",
+                kind: "scenario",
+                role: "Scrum Master",
+                context: "During the Sprint Retrospective, finger-pointing erupts over a production bug caused by a rushed deployment.",
+                prompt: "How should you reframe the conversation?",
+                options: [
+                  "Focus on inspecting processes, interactions, and Definition of Done improvements to prevent recurrence rather than blaming individuals",
+                  "Identify which Developer wrote the bug and log a formal warning",
+                  "Skip the Retrospective so team morale stays calm",
+                  "Ask the Product Owner to punish the team by cutting the next Sprint"
+                ],
+                correct: 0,
+                explanation: "The Sprint Retrospective inspects how the last Sprint went regarding individuals, interactions, processes, tools, and the Definition of Done to increase quality and effectiveness."
+              }
+            ]
+          },
+          {
+            id: "t2-l5",
+            title: "Artifacts & Commitments",
+            type: "Core Architecture",
+            xp: 60,
+            duration: "4 min",
+            questions: [
+              {
+                id: "q-a1",
+                domain: "Artifacts & Commitments",
+                kind: "mcq",
+                prompt: "In the 2020 Scrum Guide, each of the three artifacts contains a commitment to ensure transparency and focus. Which pairing is 100% accurate?",
+                options: [
+                  "Product Backlog → Product Goal | Sprint Backlog → Sprint Goal | Increment → Definition of Done",
+                  "Product Backlog → Velocity | Sprint Backlog → Burn-down | Increment → Release Notes",
+                  "Product Backlog → Roadmap | Sprint Backlog → Story Points | Increment → QA Sign-off",
+                  "Product Backlog → Charter | Sprint Backlog → Gantt Chart | Increment → UAT Approval"
+                ],
+                correct: 0,
+                explanation: "The three artifacts and their commitments are: Product Backlog (Product Goal), Sprint Backlog (Sprint Goal), and Increment (Definition of Done)."
+              },
+              {
+                id: "q-a2",
+                domain: "Artifacts & Commitments",
+                kind: "mcq",
+                prompt: "When is an Increment born during a Sprint?",
+                options: [
+                  "The moment a Product Backlog item meets the Definition of Done",
+                  "Only on the final afternoon during the Sprint Review",
+                  "Whenever a Developer pushes code to a local branch",
+                  "After the Product Owner writes release notes"
+                ],
+                correct: 0,
+                explanation: "An Increment is born the moment a Product Backlog item meets the Definition of Done. Multiple Increments may be created within a Sprint and delivered even before the Sprint ends."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        tier: 3,
+        title: "Tier 3: Real-World Execution",
+        subtitle: "Handle mid-Sprint scope creep, estimation, technical debt, and crisis leadership.",
+        color: "purple",
+        lessons: [
+          {
+            id: "t3-l1",
+            title: "Handling Mid-Sprint Scope Creep",
+            type: "Stakeholder Negotiation",
+            xp: 65,
+            duration: "4 min",
+            questions: [
+              {
+                id: "q-sc1",
+                domain: "Real-World Facilitation",
+                kind: "scenario",
+                role: "Product Owner",
+                context: "On Day 5 of a 10-day Sprint, a VP demands a brand-new analytics widget be added immediately.",
+                prompt: "What is the healthiest Agile response?",
+                options: [
+                  "Add it to the Product Backlog, evaluate value together, and negotiate scope with Developers only if it does not endanger the Sprint Goal",
+                  "Force Developers to absorb the extra widget without removing anything",
+                  "Tell the VP Scrum forbids changes for the next 6 months",
+                  "Quietly swap the work in without telling the Scrum Team"
+                ],
+                correct: 0,
+                explanation: "During a Sprint, no changes are made that would endanger the Sprint Goal, and scope may be clarified and renegotiated between the Product Owner and Developers as more is learned."
+              },
+              {
+                id: "q-sc2",
+                domain: "Real-World Facilitation",
+                kind: "mcq",
+                prompt: "What is Product Backlog Refinement?",
+                options: [
+                  "The ongoing act of breaking down and further defining Product Backlog items into smaller, more precise items",
+                  "A formal 8-hour gatekeeping ceremony required before coding starts",
+                  "A meeting where the Scrum Master writes all user stories alone",
+                  "Deleting low-priority items without Product Owner consent"
+                ],
+                correct: 0,
+                explanation: "Product Backlog refinement is an ongoing collaborative activity where the Scrum Team adds details such as description, order, and size so items are Ready for Sprint Planning."
+              }
+            ]
+          },
+          {
+            id: "t3-l2",
+            title: "Relative Estimation & Planning Poker",
+            type: "Forecasting",
+            xp: 65,
+            duration: "4 min",
+            questions: [
+              {
+                id: "q-est1",
+                domain: "Real-World Facilitation",
+                kind: "mcq",
+                prompt: "During Planning Poker, one Developer estimates a story as 2 points while another estimates 13 points. What should happen next?",
+                options: [
+                  "Facilitate a brief discussion so the high and low estimators share hidden risks or assumptions, then re-estimate",
+                  "Average the numbers to 7.5 and move on immediately",
+                  "Let the senior-most Developer overrule everyone else",
+                  "Convert points directly into exact hourly overtime penalties"
+                ],
+                correct: 0,
+                explanation: "The real value of Planning Poker lies in uncovering hidden complexity, edge cases, and differing assumptions—not mathematical averaging."
+              },
+              {
+                id: "q-est2",
+                domain: "Real-World Facilitation",
+                kind: "mcq",
+                prompt: "Management wants to compare Team A (45 story points/Sprint) with Team B (28 story points/Sprint) to rank productivity. How should an Agile Coach advise them?",
+                options: [
+                  "Explain that story points are team-specific relative sizing measures and comparing velocity across teams causes inflation and destroys transparency",
+                  "Reward Team A with bonuses and put Team B on a performance plan",
+                  "Standardize 1 story point = 4.5 hours across all departments",
+                  "Ask Team B to double all their estimates next Sprint"
+                ],
+                correct: 0,
+                explanation: "Velocity is a team-level forecasting tool, never a cross-team KPI. Comparing velocities incentivizes artificial point inflation rather than real customer outcomes."
+              }
+            ]
+          },
+          {
+            id: "t3-l3",
+            title: "Technical Debt & Quality",
+            type: "Sustainable Pace",
+            xp: 70,
+            duration: "4 min",
+            questions: [
+              {
+                id: "q-td1",
+                domain: "Real-World Facilitation",
+                kind: "scenario",
+                role: "Scrum Master",
+                context: "To hit a deadline, a stakeholder suggests skipping automated regression tests for two Sprints and 'cleaning it up later'.",
+                prompt: "How does skipping the Definition of Done impact empiricism?",
+                options: [
+                  "It creates false transparency, accumulates technical debt, and produces an unreleasable Increment that slows future Sprints",
+                  "It permanently doubles team velocity without side effects",
+                  "It is fine as long as the Product Owner signs a waiver",
+                  "It satisfies the Agile principle of simplicity"
+                ],
+                correct: 0,
+                explanation: "Quality does not decrease during a Sprint. Compromising the Definition of Done undermines transparency and compounds technical debt."
+              }
+            ]
+          },
+          {
+            id: "t3-boss",
+            title: "BOSS BATTLE: 2-Week Sprint Crisis",
+            type: "Multi-Stage Simulation",
+            xp: 120,
+            duration: "5 min",
+            isBoss: true,
+            questions: [
+              {
+                id: "q-b1",
+                domain: "Real-World Facilitation",
+                kind: "boss",
+                stage: "Day 1 — Sprint Planning",
+                role: "Scrum Master",
+                context: "The Product Owner brings 14 unrefined backlog items and insists the team commit to all of them without crafting a Sprint Goal.",
+                prompt: "How do you guide the team?",
+                options: [
+                  "Facilitate crafting a focused Sprint Goal first, then let Developers forecast how many refined items they can pull",
+                  "Accept all 14 items to keep stakeholders happy and hope for the best",
+                  "Tell the Product Owner to leave while Developers pick random bugs"
+                ],
+                correct: 0,
+                effects: [
+                  { morale: +10, value: +15, empiricism: +15 },
+                  { morale: -20, value: -10, empiricism: -20 },
+                  { morale: -5, value: -25, empiricism: -15 }
+                ],
+                explanation: "A clear Sprint Goal provides coherence and focus, allowing Developers to pull a realistic forecast rather than overcommitting blindly."
+              },
+              {
+                id: "q-b2",
+                domain: "Scrum Events",
+                kind: "boss",
+                stage: "Day 6 — Mid-Sprint Blocker",
+                role: "Scrum Master",
+                context: "At the Daily Scrum, two Developers reveal an external payment sandbox API is down, blocking the core checkout story.",
+                prompt: "What is your best move?",
+                options: [
+                  "Help escalate and remove the external API impediment while Developers collaborate with the PO on adapting the Sprint Backlog toward the Sprint Goal",
+                  "Wait until the Sprint Retrospective next week to mention the outage",
+                  "Instruct Developers to sit idle until the vendor fixes it"
+                ],
+                correct: 0,
+                effects: [
+                  { morale: +10, value: +15, empiricism: +10 },
+                  { morale: -15, value: -25, empiricism: -20 },
+                  { morale: -10, value: -20, empiricism: -10 }
+                ],
+                explanation: "The Scrum Master causes the removal of impediments to the Scrum Team's progress while the team adapts immediately."
+              },
+              {
+                id: "q-b3",
+                domain: "Artifacts & Commitments",
+                kind: "boss",
+                stage: "Day 10 — Sprint Review",
+                role: "Product Owner",
+                context: "Four of five planned stories meet the Definition of Done. One story is 90% coded but lacks automated security tests.",
+                prompt: "What is demonstrated at the Sprint Review?",
+                options: [
+                  "Demonstrate only the 4 Done Increments transparently, and return the incomplete item to the Product Backlog for re-prioritization",
+                  "Demo the untested 90% feature and count its story points in this Sprint's velocity",
+                  "Extend the Sprint by 3 extra days so everything looks 100% finished"
+                ],
+                correct: 0,
+                effects: [
+                  { morale: +5, value: +10, empiricism: +20 },
+                  { morale: -10, value: -15, empiricism: -30 },
+                  { morale: -15, value: -10, empiricism: -20 }
+                ],
+                explanation: "Only work that meets the Definition of Done is an Increment. Incomplete work returns to the Product Backlog—protecting empirical transparency."
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const ALL_LESSONS = CURRICULUM.flatMap(t => t.lessons);
+    const ALL_QUESTIONS = ALL_LESSONS.flatMap(l => l.questions.map(q => ({ ...q, lessonTitle: l.title })));
+
+    const BADGES = [
+      { id: "b-first", icon: "🚀", name: "First Sprint", desc: "Complete your 1st lesson", check: (s) => s.completedLessons.length >= 1 },
+      { id: "b-commute", icon: "⚡", name: "Commute Sprinter", desc: "Finish a Commute Express drill", check: (s) => s.commuteDrillsCompleted >= 1 },
+      { id: "b-tier1", icon: "🧭", name: "Agile Explorer", desc: "Master all Tier 1 foundations", check: (s) => ["t1-l1", "t1-l2", "t1-l3"].every(id => s.completedLessons.includes(id)) },
+      { id: "b-scrum", icon: "🛡️", name: "Scrum Practitioner", desc: "Complete all 5 Tier 2 modules", check: (s) => ["t2-l1", "t2-l2", "t2-l3", "t2-l4", "t2-l5"].every(id => s.completedLessons.includes(id)) },
+      { id: "b-boss", icon: "👑", name: "Crisis Commander", desc: "Conquer the Sprint Boss Battle", check: (s) => s.completedLessons.includes("t3-boss") },
+      { id: "b-500xp", icon: "🔥", name: "500 XP Club", desc: "Earn 500+ total XP", check: (s) => s.xp >= 500 }
+    ];
+
+    // =========================================================================
+    // 2. AUTOMATIC localStorage PERSISTENCE & GOOGLE DRIVE APPDATA CLOUD SYNC
+    // =========================================================================
+    const STORAGE_KEY = "agilequest_v3_state";
+    const LEGACY_STORAGE_KEY = "agilequest_v2_state";
+    const CLIENT_ID_STORAGE_KEY = "agilequest_google_client_id";
+    const DEFAULT_GOOGLE_CLIENT_ID = "112430145570-m1382sqtd4artasvhuehoi0dm80kndve.apps.googleusercontent.com";
+    const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+    const DRIVE_FILE_NAME = "agilequest_progress.json";
+
+    const cloudSync = {
+      clientId: localStorage.getItem(CLIENT_ID_STORAGE_KEY) || DEFAULT_GOOGLE_CLIENT_ID,
+      tokenClient: null,
+      accessToken: null,
+      tokenExpiresAt: 0,
+      driveFileId: null,
+      status: "disconnected", // 'disconnected' | 'syncing' | 'synced' | 'error'
+      lastCloudSyncAt: null,
+      debounceTimer: null
+    };
+
+    function getTodayDateString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getYesterdayDateString() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    const DEFAULT_STATE = {
+      version: 3,
+      learnerName: "Agile Practitioner",
+      xp: 0,
+      streak: 1,
+      lastActiveDate: getTodayDateString(),
+      lastSavedAt: new Date().toISOString(),
+      lastActiveLessonId: "t1-l1",
+      completedLessons: [],
+      bestScores: {},
+      reviewQueue: {},
+      commuteDrillsCompleted: 0,
+      domainStats: {
+        "Agile Mindset & Empiricism": { correct: 0, total: 0 },
+        "Accountabilities": { correct: 0, total: 0 },
+        "Scrum Events": { correct: 0, total: 0 },
+        "Artifacts & Commitments": { correct: 0, total: 0 },
+        "Real-World Facilitation": { correct: 0, total: 0 }
+      },
+      dailyXpLog: [
+        { date: getTodayDateString(), xp: 0 }
+      ],
+      todayLessons: 0
+    };
+
+    let state = loadState();
+
+    function normalizeState(rawObj) {
+      const merged = {
+        ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+        ...rawObj,
+        domainStats: { ...DEFAULT_STATE.domainStats, ...(rawObj.domainStats || {}) },
+        reviewQueue: rawObj.reviewQueue || {},
+        bestScores: rawObj.bestScores || {},
+        dailyXpLog: Array.isArray(rawObj.dailyXpLog) ? rawObj.dailyXpLog : [{ date: getTodayDateString(), xp: 0 }]
+      };
+
+      const today = getTodayDateString();
+      const yesterday = getYesterdayDateString();
+      if (merged.lastActiveDate !== today) {
+        if (merged.lastActiveDate === yesterday) {
+          merged.streak = (merged.streak || 1) + 1;
+        } else {
+          merged.streak = 1;
+        }
+        merged.lastActiveDate = today;
+        merged.todayLessons = 0;
+      }
+      if (!merged.dailyXpLog.some(entry => entry.date === today)) {
+        merged.dailyXpLog.push({ date: today, xp: 0 });
+        if (merged.dailyXpLog.length > 7) {
+          merged.dailyXpLog = merged.dailyXpLog.slice(-7);
+        }
+      }
+      return merged;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!raw) {
+          const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+          return fresh;
+        }
+        const normalized = normalizeState(JSON.parse(raw));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+        return normalized;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState(skipCloudPush = false) {
+      state.lastSavedAt = new Date().toISOString();
+      state.lastActiveDate = getTodayDateString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateSavedPillIndicator();
+      } catch (e) {
+        console.warn("Local storage save warning:", e);
+      }
+      renderAll();
+
+      // Debounced auto-push to Google Drive AppData when connected
+      if (!skipCloudPush && cloudSync.accessToken && Date.now() < cloudSync.tokenExpiresAt) {
+        clearTimeout(cloudSync.debounceTimer);
+        cloudSync.status = "syncing";
+        updateCloudSyncUI();
+        cloudSync.debounceTimer = setTimeout(() => {
+          pushStateToGoogleDrive();
+        }, 1200);
+      }
+    }
+
+    function updateSavedPillIndicator() {
+      const pillEl = document.getElementById("saved-status-pill");
+      const dotEl = document.getElementById("saved-status-dot");
+      const textEl = document.getElementById("saved-status-text");
+      if (!textEl) return;
+
+      if (cloudSync.status === "syncing") {
+        pillEl.className = "inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0";
+        dotEl.className = "w-1.5 h-1.5 rounded-full bg-indigo-500 animate-ping";
+        textEl.textContent = "Syncing Drive...";
+        return;
+      }
+
+      if (cloudSync.status === "synced" && cloudSync.lastCloudSyncAt) {
+        const d = new Date(cloudSync.lastCloudSyncAt);
+        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        pillEl.className = "inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0";
+        dotEl.className = "w-1.5 h-1.5 rounded-full bg-indigo-500";
+        textEl.textContent = `Drive Synced ${timeStr}`;
+        return;
+      }
+
+      pillEl.className = "inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0";
+      dotEl.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse";
+      if (state.lastSavedAt) {
+        const d = new Date(state.lastSavedAt);
+        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        textEl.textContent = `Saved ${timeStr}`;
+      } else {
+        textEl.textContent = "Local Saved";
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // GOOGLE IDENTITY SERVICES & GOOGLE DRIVE APPDATA SYNC ENGINE
+    // -------------------------------------------------------------------------
+    function initGoogleTokenClient() {
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        return false;
+      }
+      cloudSync.tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: cloudSync.clientId,
+        scope: DRIVE_SCOPE,
+        callback: async (tokenResponse) => {
+          if (tokenResponse.error) {
+            cloudSync.status = "error";
+            updateCloudSyncUI();
+            showToast(`Google Sign-In error: ${tokenResponse.error}`);
+            return;
+          }
+          cloudSync.accessToken = tokenResponse.access_token;
+          cloudSync.tokenExpiresAt = Date.now() + ((tokenResponse.expires_in || 3500) * 1000);
+          cloudSync.status = "syncing";
+          updateCloudSyncUI();
+          await syncWithGoogleDrive();
+        }
+      });
+      return true;
+    }
+
+    function signInWithGoogleDrive() {
+      if (window.location.protocol === "file:") {
+        showToast("Open over http://localhost or https:// to use Google Drive Sign-In.");
+        switchView("dashboard");
+        return;
+      }
+      if (!cloudSync.tokenClient && !initGoogleTokenClient()) {
+        showToast("Google Identity script still loading—please tap again in 1 second.");
+        return;
+      }
+      cloudSync.tokenClient.requestAccessToken({ prompt: cloudSync.accessToken ? "" : "consent" });
+    }
+
+    function signOutGoogleDrive() {
+      if (cloudSync.accessToken && window.google && google.accounts && google.accounts.oauth2) {
+        google.accounts.oauth2.revoke(cloudSync.accessToken, () => {});
+      }
+      cloudSync.accessToken = null;
+      cloudSync.tokenExpiresAt = 0;
+      cloudSync.driveFileId = null;
+      cloudSync.status = "disconnected";
+      updateCloudSyncUI();
+      showToast("Disconnected from Google Drive. Local auto-save remains active.");
+    }
+
+    function handleHeaderCloudClick() {
+      if (cloudSync.accessToken && Date.now() < cloudSync.tokenExpiresAt) {
+        syncWithGoogleDrive();
+      } else {
+        signInWithGoogleDrive();
+      }
+    }
+
+    async function syncWithGoogleDrive() {
+      if (!cloudSync.accessToken) return;
+      if (Date.now() >= cloudSync.tokenExpiresAt) {
+        signInWithGoogleDrive();
+        return;
+      }
+
+      cloudSync.status = "syncing";
+      updateCloudSyncUI();
+
+      try {
+        // 1. Search for agilequest_progress.json in Google Drive hidden appDataFolder
+        const query = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+        const listRes = await fetch(
+          `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&fields=files(id,name,modifiedTime)`,
+          { headers: { Authorization: `Bearer ${cloudSync.accessToken}` } }
+        );
+
+        if (!listRes.ok) {
+          throw new Error(`Drive list failed (${listRes.status})`);
+        }
+
+        const listData = await listRes.json();
+        const existingFile = listData.files && listData.files[0];
+
+        if (existingFile) {
+          cloudSync.driveFileId = existingFile.id;
+          // 2. Download cloud JSON
+          const mediaRes = await fetch(
+            `https://www.googleapis.com/drive/v3/files/${existingFile.id}?alt=media`,
+            { headers: { Authorization: `Bearer ${cloudSync.accessToken}` } }
+          );
+
+          if (mediaRes.ok) {
+            const cloudPayload = await mediaRes.json();
+            const cloudState = cloudPayload.state ? cloudPayload.state : cloudPayload;
+
+            // Smart merge: prefer state with higher XP or more completed modules
+            const cloudXp = cloudState.xp || 0;
+            const localXp = state.xp || 0;
+            const cloudDone = Array.isArray(cloudState.completedLessons) ? cloudState.completedLessons.length : 0;
+            const localDone = state.completedLessons.length;
+
+            if (cloudXp > localXp || cloudDone > localDone) {
+              state = normalizeState(cloudState);
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              cloudSync.status = "synced";
+              cloudSync.lastCloudSyncAt = new Date().toISOString();
+              updateCloudSyncUI();
+              renderAll();
+              showToast(`Synced latest progress from Google Drive (${state.xp} XP)!`);
+              return;
+            } else if (localXp > cloudXp || localDone > cloudDone) {
+              await pushStateToGoogleDrive();
+              showToast(`Uploaded local progress (${state.xp} XP) to Google Drive!`);
+              return;
+            } else {
+              cloudSync.status = "synced";
+              cloudSync.lastCloudSyncAt = new Date().toISOString();
+              updateCloudSyncUI();
+              showToast("Google Drive is up to date!");
+              return;
+            }
+          }
+        }
+
+        // 3. No file in Drive yet -> create it now
+        await createDriveProgressFile();
+        showToast("Connected! Created cloud backup in Google Drive.");
+      } catch (err) {
+        console.error("Google Drive sync error:", err);
+        cloudSync.status = "error";
+        updateCloudSyncUI();
+        showToast("Cloud sync interrupted—progress is safely saved locally.");
+      }
+    }
+
+    async function createDriveProgressFile() {
+      const metadata = {
+        name: DRIVE_FILE_NAME,
+        parents: ["appDataFolder"],
+        mimeType: "application/json"
+      };
+      const fileContent = JSON.stringify({
+        app: "AgileQuest",
+        updatedAt: new Date().toISOString(),
+        state: state
+      });
+
+      const boundary = "-------agilequest_multipart_boundary";
+      const multipartBody =
+        `--${boundary}\r\n` +
+        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\n` +
+        `Content-Type: application/json\r\n\r\n` +
+        `${fileContent}\r\n` +
+        `--${boundary}--`;
+
+      const createRes = await fetch(
+        "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${cloudSync.accessToken}`,
+            "Content-Type": `multipart/related; boundary=${boundary}`
+          },
+          body: multipartBody
+        }
+      );
+
+      if (!createRes.ok) {
+        throw new Error(`Drive file create failed (${createRes.status})`);
+      }
+
+      const created = await createRes.json();
+      cloudSync.driveFileId = created.id;
+      cloudSync.status = "synced";
+      cloudSync.lastCloudSyncAt = new Date().toISOString();
+      updateCloudSyncUI();
+    }
+
+    async function pushStateToGoogleDrive() {
+      if (!cloudSync.accessToken || Date.now() >= cloudSync.tokenExpiresAt) return;
+      if (!cloudSync.driveFileId) {
+        await createDriveProgressFile();
+        return;
+      }
+
+      try {
+        const fileContent = JSON.stringify({
+          app: "AgileQuest",
+          updatedAt: new Date().toISOString(),
+          state: state
+        });
+
+        const patchRes = await fetch(
+          `https://www.googleapis.com/upload/drive/v3/files/${cloudSync.driveFileId}?uploadType=media`,
+          {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${cloudSync.accessToken}`,
+              "Content-Type": "application/json"
+            },
+            body: fileContent
+          }
+        );
+
+        if (!patchRes.ok) {
+          throw new Error(`Drive patch failed (${patchRes.status})`);
+        }
+
+        cloudSync.status = "synced";
+        cloudSync.lastCloudSyncAt = new Date().toISOString();
+        updateCloudSyncUI();
+      } catch (err) {
+        console.error("Drive push error:", err);
+        cloudSync.status = "error";
+        updateCloudSyncUI();
+      }
+    }
+
+    function updateCloudSyncUI() {
+      updateSavedPillIndicator();
+      const connected = Boolean(cloudSync.accessToken && Date.now() < cloudSync.tokenExpiresAt);
+      const timeStr = cloudSync.lastCloudSyncAt
+        ? new Date(cloudSync.lastCloudSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : "";
+
+      // Header Google Button
+      const headerBtn = document.getElementById("header-google-btn");
+      const headerLbl = document.getElementById("header-google-label");
+      if (headerBtn && headerLbl) {
+        if (connected) {
+          headerBtn.className = "flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-indigo-800 transition shrink-0";
+          headerLbl.textContent = cloudSync.status === "syncing" ? "Syncing..." : "Synced";
+        } else {
+          headerBtn.className = "flex items-center gap-1.5 bg-white hover:bg-slate-50 border-2 border-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-extrabold text-slate-700 transition shrink-0";
+          headerLbl.textContent = "Drive Sync";
+        }
+      }
+
+      // Sidebar Card
+      const sideBadge = document.getElementById("sidebar-cloud-badge");
+      const sideDesc = document.getElementById("sidebar-cloud-desc");
+      const sideActions = document.getElementById("sidebar-cloud-actions");
+      if (sideBadge && sideDesc && sideActions) {
+        if (connected) {
+          sideBadge.className = "text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full";
+          sideBadge.textContent = cloudSync.status === "syncing" ? "Syncing..." : `Connected${timeStr ? ` • ${timeStr}` : ""}`;
+          sideDesc.textContent = "Auto-syncing after every exercise to your private Google Drive AppData folder.";
+          sideActions.innerHTML = `
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="syncWithGoogleDrive()" class="btn-3d min-h-[44px] bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-4 border-indigo-800">
+                Sync Now
+              </button>
+              <button onclick="signOutGoogleDrive()" class="btn-3d min-h-[44px] bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 font-extrabold text-xs px-3 py-2 rounded-xl border-b-4">
+                Sign Out
+              </button>
+            </div>
+          `;
+        } else {
+          sideBadge.className = "text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full";
+          sideBadge.textContent = "Not Connected";
+          sideDesc.textContent = "Sign in with Google to auto-sync your XP, streak, and completed modules across phone and laptop privately in your Drive AppData folder.";
+          sideActions.innerHTML = `
+            <button onclick="signInWithGoogleDrive()" class="btn-3d w-full min-h-[48px] bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-b-4 border-indigo-800 flex items-center justify-center gap-2">
+              <span>Sign in with Google Drive</span>
+            </button>
+          `;
+        }
+      }
+
+      // Dashboard Card
+      const dashPill = document.getElementById("dash-cloud-status-pill");
+      const dashBtns = document.getElementById("dash-cloud-buttons");
+      if (dashPill && dashBtns) {
+        if (connected) {
+          dashPill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+          dashPill.textContent = `✓ Connected to Google Drive${timeStr ? ` (Last synced ${timeStr})` : ""}`;
+          dashBtns.innerHTML = `
+            <button onclick="syncWithGoogleDrive()" class="btn-3d min-h-[48px] bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-2xl border-b-4 border-indigo-800">
+              Sync Now
+            </button>
+            <button onclick="signOutGoogleDrive()" class="btn-3d min-h-[48px] bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-b-4">
+              Sign Out
+            </button>
+            <button onclick="downloadBackupJson()" class="btn-3d min-h-[48px] bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-b-4 border-slate-950">
+              Download (.json)
+            </button>
+            <button onclick="openResetConfirmModal()" class="btn-3d min-h-[48px] bg-white hover:bg-rose-50 text-rose-600 border-2 border-rose-200 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-b-4">
+              Reset
+            </button>
+          `;
+        } else {
+          dashPill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600";
+          dashPill.textContent = "Not Signed In (Local Storage Active)";
+          dashBtns.innerHTML = `
+            <button onclick="signInWithGoogleDrive()" class="btn-3d min-h-[48px] bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-2xl border-b-4 border-indigo-800">
+              Sign in with Google Drive
+            </button>
+            <button onclick="downloadBackupJson()" class="btn-3d min-h-[48px] bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-b-4 border-slate-950">
+              Download Backup (.json)
+            </button>
+            <button onclick="triggerRestoreFilePicker()" class="btn-3d min-h-[48px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-b-4 border-slate-300">
+              Restore (.json)
+            </button>
+            <button onclick="openResetConfirmModal()" class="btn-3d min-h-[48px] bg-white hover:bg-rose-50 text-rose-600 border-2 border-rose-200 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-b-4">
+              Reset
+            </button>
+          `;
+        }
+      }
+
+      // Settings Modal Cloud Section
+      const modalBadge = document.getElementById("modal-cloud-badge");
+      const modalText = document.getElementById("modal-cloud-status-text");
+      const modalBtnGroup = document.getElementById("modal-cloud-btn-group");
+      if (modalBadge && modalText && modalBtnGroup) {
+        if (connected) {
+          modalBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+          modalBadge.textContent = "Connected";
+          modalText.textContent = `Auto-syncing to Google Drive AppData${timeStr ? ` (Last sync: ${timeStr})` : ""}.`;
+          modalBtnGroup.innerHTML = `
+            <button onclick="syncWithGoogleDrive()" class="btn-3d flex-1 min-h-[44px] bg-indigo-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border-b-4 border-indigo-800">Sync Now</button>
+            <button onclick="signOutGoogleDrive()" class="btn-3d flex-1 min-h-[44px] bg-white text-slate-700 border border-slate-300 font-extrabold text-xs px-3 py-2 rounded-xl border-b-4">Sign Out</button>
+          `;
+        } else {
+          modalBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200";
+          modalBadge.textContent = "Ready";
+          modalText.textContent = "Sign in with your Google account to sync progress automatically across your phone and laptop.";
+          modalBtnGroup.innerHTML = `
+            <button onclick="signInWithGoogleDrive()" class="btn-3d flex-1 min-h-[46px] bg-indigo-600 text-white font-extrabold text-xs px-4 py-2 rounded-xl border-b-4 border-indigo-800">Sign in with Google</button>
+          `;
+        }
+      }
+    }
+
+    function saveCustomClientId() {
+      const input = document.getElementById("settings-client-id-input");
+      const val = input && input.value.trim();
+      if (!val || !val.includes(".apps.googleusercontent.com")) {
+        showToast("Please enter a valid Google OAuth Client ID.");
+        return;
+      }
+      cloudSync.clientId = val;
+      localStorage.setItem(CLIENT_ID_STORAGE_KEY, val);
+      cloudSync.tokenClient = null;
+      initGoogleTokenClient();
+      showToast("Google OAuth Client ID updated!");
+    }
+
+    function addXpToToday(amount) {
+      const today = getTodayDateString();
+      const entry = state.dailyXpLog.find(e => e.date === today);
+      if (entry) {
+        entry.xp += amount;
+      } else {
+        state.dailyXpLog.push({ date: today, xp: amount });
+      }
+      if (state.dailyXpLog.length > 7) {
+        state.dailyXpLog = state.dailyXpLog.slice(-7);
+      }
+    }
+
+    function getNextRecommendedLesson() {
+      const uncompleted = ALL_LESSONS.find(l => !state.completedLessons.includes(l.id));
+      if (uncompleted) return uncompleted;
+      return ALL_LESSONS.find(l => l.id === state.lastActiveLessonId) || ALL_LESSONS[0];
+    }
+
+    function resumeNextLesson() {
+      const next = getNextRecommendedLesson();
+      if (next) startLesson(next.id);
+    }
+
+    // =========================================================================
+    // 3. JSON EXPORT / RESTORE (FREE CROSS-DEVICE BACKUP)
+    // =========================================================================
+    function downloadBackupJson() {
+      const payload = {
+        app: "AgileQuest",
+        exportedAt: new Date().toISOString(),
+        state: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `agilequest-backup-${getTodayDateString()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Progress backup downloaded (.json)!");
+    }
+
+    function triggerRestoreFilePicker() {
+      const input = document.getElementById("restore-file-input");
+      input.value = "";
+      input.click();
+    }
+
+    function handleRestoreFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const incoming = parsed.state ? parsed.state : parsed;
+          if (!incoming || typeof incoming.xp !== "number" || !Array.isArray(incoming.completedLessons)) {
+            showToast("Invalid backup file format.");
+            return;
+          }
+          state = normalizeState(incoming);
+          saveState();
+          closeSettingsModal();
+          showToast(`Progress restored! (${state.xp} XP, ${state.completedLessons.length} modules)`);
+        } catch (err) {
+          showToast("Could not read JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 4. VIEW SWITCHING & RANK CALCULATIONS
+    // =========================================================================
+    function switchView(view) {
+      const appEl = document.getElementById("view-app");
+      const dashEl = document.getElementById("view-dashboard");
+      const tabApp = document.getElementById("tab-app");
+      const tabDash = document.getElementById("tab-dashboard");
+      const mobApp = document.getElementById("mob-nav-app");
+      const mobDash = document.getElementById("mob-nav-dashboard");
+
+      if (view === "app") {
+        appEl.classList.remove("hidden");
+        dashEl.classList.add("hidden");
+        tabApp.className = "px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-slate-900 shadow-sm flex items-center gap-2";
+        tabDash.className = "px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-2";
+        mobApp.className = "flex-1 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-emerald-700 bg-emerald-50 font-extrabold text-[11px]";
+        mobDash.className = "flex-1 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-600 hover:bg-slate-100 font-extrabold text-[11px]";
+      } else {
+        appEl.classList.add("hidden");
+        dashEl.classList.remove("hidden");
+        tabDash.className = "px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-slate-900 shadow-sm flex items-center gap-2";
+        tabApp.className = "px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-2";
+        mobDash.className = "flex-1 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-emerald-700 bg-emerald-50 font-extrabold text-[11px]";
+        mobApp.className = "flex-1 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-600 hover:bg-slate-100 font-extrabold text-[11px]";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAll();
+    }
+
+    function getRankInfo(xp) {
+      if (xp < 150) return { level: 1, title: "Agile Novice", icon: "🌱", min: 0, max: 150, next: "Scrum Practitioner" };
+      if (xp < 350) return { level: 2, title: "Scrum Practitioner", icon: "⚡", min: 150, max: 350, next: "Servant Leader" };
+      if (xp < 600) return { level: 3, title: "Servant Leader", icon: "🧭", min: 350, max: 600, next: "Agile Coach" };
+      return { level: 4, title: "Agile Coach", icon: "🏆", min: 600, max: 1000, next: "Mastery Achieved" };
+    }
+
+    // =========================================================================
+    // 5. RENDERING UI COMPONENTS
+    // =========================================================================
+    function renderAll() {
+      updateSavedPillIndicator();
+      updateCloudSyncUI();
+
+      // HUD
+      document.getElementById("hud-streak").textContent = state.streak;
+      document.getElementById("hud-xp").textContent = `${state.xp} XP`;
+
+      // Rank
+      const rank = getRankInfo(state.xp);
+      document.getElementById("rank-badge-pill").textContent = `Level ${rank.level}`;
+      document.getElementById("rank-icon").textContent = rank.icon;
+      document.getElementById("rank-title").textContent = rank.title;
+      const pct = Math.min(100, Math.round(((state.xp - rank.min) / (rank.max - rank.min)) * 100));
+      document.getElementById("rank-progress-bar").style.width = `${Math.max(8, pct)}%`;
+      document.getElementById("rank-next-text").textContent =
+        rank.level < 4 ? `${rank.max - state.xp} XP to ${rank.next}` : "Maximum Mastery Tier Reached!";
+
+      // Hero Resume Banner
+      const nextLesson = getNextRecommendedLesson();
+      const totalModules = ALL_LESSONS.length;
+      const completedCount = state.completedLessons.length;
+      const overallPct = Math.round((completedCount / totalModules) * 100);
+      document.getElementById("resume-lesson-title").textContent = nextLesson.title;
+      document.getElementById("resume-lesson-subtitle").textContent = `${nextLesson.type} • +${nextLesson.xp} XP • ~${nextLesson.duration}`;
+      document.getElementById("hero-overall-pct").textContent = `${overallPct}% Complete`;
+      document.getElementById("hero-completed-count").textContent = `${completedCount} of ${totalModules} Modules Mastered`;
+      document.getElementById("hero-tier-rank").textContent = `Rank: ${rank.title}`;
+      document.getElementById("hero-progress-bar").style.width = `${overallPct}%`;
+
+      const dueCount = Object.keys(state.reviewQueue).length;
+      document.getElementById("commute-due-label").textContent = dueCount > 0 ? `${dueCount} weak spot${dueCount > 1 ? 's' : ''} due` : "All caught up!";
+
+      renderCurriculum();
+      renderDailyQuests();
+      renderDashboard();
+    }
+
+    function renderCurriculum() {
+      const container = document.getElementById("curriculum-container");
+      container.innerHTML = "";
+      const nextRecommended = getNextRecommendedLesson();
+
+      CURRICULUM.forEach((tierObj) => {
+        const tierCompleted = tierObj.lessons.filter(l => state.completedLessons.includes(l.id)).length;
+        const headerBg =
+          tierObj.color === "emerald" ? "bg-duo-green border-duo-greenDark" :
+          tierObj.color === "sky" ? "bg-duo-blue border-duo-blueDark" :
+          "bg-duo-purple border-duo-purpleDark";
+
+        const section = document.createElement("section");
+        section.className = "space-y-4";
+
+        section.innerHTML = `
+          <div class="${headerBg} text-white rounded-3xl p-4 sm:p-5 border-b-4 shadow-sm flex items-center justify-between gap-4">
+            <div>
+              <h2 class="font-black text-base sm:text-xl tracking-tight">${tierObj.title}</h2>
+              <p class="text-xs sm:text-sm text-white/90 mt-0.5">${tierObj.subtitle}</p>
+            </div>
+            <div class="bg-black/15 px-3 py-1.5 rounded-2xl text-xs font-extrabold whitespace-nowrap shrink-0">
+              ${tierCompleted} / ${tierObj.lessons.length} Done
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${tierObj.lessons.map((lesson) => {
+              const isDone = state.completedLessons.includes(lesson.id);
+              const isNext = nextRecommended && nextRecommended.id === lesson.id;
+              const bestScore = state.bestScores[lesson.id];
+              const cardStyle = lesson.isBoss
+                ? "bg-gradient-to-br from-slate-900 to-slate-800 text-white border-slate-700"
+                : isDone
+                  ? "bg-emerald-50/70 border-emerald-300"
+                  : isNext
+                    ? "bg-white border-emerald-500 ring-2 ring-emerald-500/20"
+                    : "bg-white border-slate-200 hover:border-slate-300";
+
+              return `
+                <button onclick="startLesson('${lesson.id}')" class="btn-3d text-left p-4 sm:p-5 rounded-3xl border-2 border-b-4 ${cardStyle} transition flex flex-col justify-between gap-3.5 shadow-xs min-h-[128px]">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider ${lesson.isBoss ? 'text-amber-400' : 'text-slate-400'}">
+                          ${lesson.type}
+                        </span>
+                        ${isNext && !isDone ? `<span class="text-[10px] font-black uppercase bg-emerald-600 text-white px-2 py-0.5 rounded-full">Up Next</span>` : ``}
+                      </div>
+                      <h3 class="font-extrabold text-base leading-snug ${lesson.isBoss ? 'text-white' : 'text-slate-900'}">
+                        ${lesson.title}
+                      </h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm shrink-0 ${
+                      isDone ? 'bg-duo-green text-white' : lesson.isBoss ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-600'
+                    }">
+                      ${isDone ? '✓' : lesson.isBoss ? '⚔️' : '▶'}
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between text-xs font-bold pt-2 border-t ${lesson.isBoss ? 'border-slate-700 text-slate-300' : 'border-slate-100 text-slate-500'}">
+                    <span>+${lesson.xp} XP • ${lesson.duration}</span>
+                    <span class="${isDone ? 'text-emerald-700' : lesson.isBoss ? 'text-amber-300' : 'text-sky-600'}">
+                      ${isDone ? (bestScore ? `Best ${bestScore}% • Replay` : 'Completed • Replay') : 'Start'}
+                    </span>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+        container.appendChild(section);
+      });
+    }
+
+    function renderDailyQuests() {
+      const today = getTodayDateString();
+      const todayEntry = state.dailyXpLog.find(e => e.date === today);
+      const todayXp = todayEntry ? todayEntry.xp : 0;
+
+      const quests = [
+        { label: "Earn 50 XP today", current: Math.min(50, todayXp), target: 50, icon: "⚡" },
+        { label: "Complete 1 module or commute drill", current: Math.min(1, state.todayLessons), target: 1, icon: "🎯" },
+        { label: "Keep spaced-repetition queue <= 2", current: Object.keys(state.reviewQueue).length <= 2 ? 1 : 0, target: 1, icon: "🧠" }
+      ];
+
+      document.getElementById("daily-quests-list").innerHTML = quests.map(q => {
+        const pct = Math.round((q.current / q.target) * 100);
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-700">${q.icon} ${q.label}</span>
+              <span class="text-slate-500">${q.current}/${q.target}</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${pct === 100 ? 'bg-duo-green' : 'bg-amber-400'} rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDashboard() {
+      const rank = getRankInfo(state.xp);
+      const totalLessons = ALL_LESSONS.length;
+      const doneLessons = state.completedLessons.length;
+
+      document.getElementById("dash-xp").textContent = `${state.xp} XP`;
+      document.getElementById("dash-rank-sub").textContent = `${rank.title} (Level ${rank.level})`;
+      document.getElementById("dash-lessons").textContent = `${doneLessons} / ${totalLessons}`;
+      document.getElementById("dash-completion-pct").textContent = `${Math.round((doneLessons / totalLessons) * 100)}% Curriculum`;
+
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      Object.values(state.domainStats).forEach(d => {
+        totalCorrect += d.correct;
+        totalAnswered += d.total;
+      });
+      document.getElementById("dash-accuracy").textContent = totalAnswered > 0 ? `${Math.round((totalCorrect / totalAnswered) * 100)}%` : "—";
+
+      const dueIds = Object.keys(state.reviewQueue);
+      document.getElementById("dash-due").textContent = `${dueIds.length} Item${dueIds.length === 1 ? '' : 's'}`;
+
+      // Competency Heatmap
+      const compEl = document.getElementById("competency-bars");
+      compEl.innerHTML = Object.entries(state.domainStats).map(([domain, stat]) => {
+        const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+        const barColor = stat.total === 0 ? "bg-slate-200" : pct >= 85 ? "bg-duo-green" : pct >= 60 ? "bg-amber-400" : "bg-rose-500";
+        const statusText = stat.total === 0 ? "Not practiced yet" : `${pct}% (${stat.correct}/${stat.total})`;
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-800">${domain}</span>
+              <span class="text-slate-500">${statusText}</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${stat.total === 0 ? 5 : pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 7-Day XP Activity Chart (padded to last 7 calendar days)
+      const chartEl = document.getElementById("dash-xp-chart");
+      const labelsEl = document.getElementById("dash-xp-labels");
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = i === 0 ? "Today" : d.toLocaleDateString('en-US', { weekday: 'short' });
+        const found = state.dailyXpLog.find(e => e.date === key);
+        days.push({ label, xp: found ? found.xp : 0, isToday: i === 0 });
+      }
+      const maxXp = Math.max(60, ...days.map(d => d.xp));
+      chartEl.innerHTML = days.map(d => {
+        const hPct = Math.max(8, Math.round((d.xp / maxXp) * 100));
+        return `
+          <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+            <span class="text-[10px] font-extrabold ${d.isToday ? 'text-emerald-600' : 'text-slate-400'}">${d.xp > 0 ? d.xp : ''}</span>
+            <div class="w-full max-w-[34px] rounded-t-xl transition-all ${d.isToday ? 'bg-duo-green' : d.xp > 0 ? 'bg-sky-400' : 'bg-slate-200'}" style="height: ${hPct}%"></div>
+          </div>
+        `;
+      }).join("");
+      labelsEl.innerHTML = days.map(d => `<span class="flex-1 text-center ${d.isToday ? 'text-slate-900 font-black' : ''}">${d.label}</span>`).join("");
+
+      // Badges
+      document.getElementById("badges-grid").innerHTML = BADGES.map(b => {
+        const unlocked = b.check(state);
+        return `
+          <div class="p-3.5 rounded-2xl border-2 text-center transition ${unlocked ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-55 grayscale'}">
+            <div class="text-2xl mb-1">${b.icon}</div>
+            <div class="font-extrabold text-xs text-slate-900">${b.name}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">${b.desc}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Review Queue List
+      const queueList = document.getElementById("review-queue-list");
+      const reviewBtn = document.getElementById("btn-review-now");
+      if (dueIds.length === 0) {
+        queueList.innerHTML = `<div class="text-xs text-slate-500 bg-slate-50 rounded-2xl p-4 text-center font-medium">No weak spots queued right now! Any missed question automatically appears here.</div>`;
+        reviewBtn.disabled = true;
+        reviewBtn.classList.add("opacity-50", "cursor-not-allowed");
+      } else {
+        reviewBtn.disabled = false;
+        reviewBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        queueList.innerHTML = dueIds.map(qId => {
+          const q = ALL_QUESTIONS.find(item => item.id === qId);
+          if (!q) return "";
+          return `
+            <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold uppercase text-amber-700">${q.domain}</span>
+                <p class="text-xs font-bold text-slate-800 truncate">${q.prompt}</p>
+              </div>
+              <span class="text-[11px] font-extrabold bg-white px-2.5 py-1 rounded-lg border border-amber-200 text-amber-800 whitespace-nowrap shrink-0">
+                Streak ${state.reviewQueue[qId].streak}/2
+              </span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Certificate
+      document.getElementById("cert-learner-name").textContent = `Issued to: ${state.learnerName}`;
+      const tier2Unlocked = ["t2-l1", "t2-l2", "t2-l3", "t2-l4", "t2-l5"].every(id => state.completedLessons.includes(id));
+      const certLabel = document.getElementById("cert-status-label");
+      if (tier2Unlocked) {
+        certLabel.textContent = "Verified & Unlocked — Ready for Resume/LinkedIn";
+        certLabel.className = "font-bold text-emerald-400";
+      } else {
+        certLabel.textContent = "In Progress (Complete all 5 Tier 2 modules to unlock)";
+        certLabel.className = "font-bold text-amber-300";
+      }
+    }
+
+    // =========================================================================
+    // 6. LESSON ENGINE (MCQ, CLASSIFY, BOSS SIMULATION, COMMUTE DRILL)
+    // =========================================================================
+    let activeSession = null;
+
+    function startLesson(lessonId) {
+      const lesson = ALL_LESSONS.find(l => l.id === lessonId);
+      if (!lesson) return;
+
+      state.lastActiveLessonId = lessonId;
+      saveState(true); // Save last visited lesson locally immediately
+
+      activeSession = {
+        mode: "lesson",
+        lessonId: lesson.id,
+        title: lesson.title,
+        xpReward: lesson.xp,
+        isBoss: Boolean(lesson.isBoss),
+        questions: JSON.parse(JSON.stringify(lesson.questions)),
+        index: 0,
+        correctCount: 0,
+        answered: false,
+        selectedOption: null,
+        classifyAssignments: {},
+        selectedClassifyIdx: null,
+        meters: { morale: 75, value: 70, empiricism: 80 }
+      };
+
+      openLessonModal();
+    }
+
+    function startCommuteExpressDrill() {
+      // Pick 5 varied questions prioritizing uncompleted lessons or spaced-repetition queue
+      const dueIds = Object.keys(state.reviewQueue);
+      const dueQuestions = dueIds.map(id => ALL_QUESTIONS.find(q => q.id === id)).filter(Boolean);
+      const standardPool = ALL_QUESTIONS.filter(q => q.kind !== "boss" && !dueIds.includes(q.id));
+      const shuffledStandard = [...standardPool].sort(() => Math.random() - 0.5);
+
+      const selected = [...dueQuestions, ...shuffledStandard].slice(0, 5);
+
+      activeSession = {
+        mode: "commute",
+        lessonId: "commute-express",
+        title: "Commute Express (5-Question Sprint)",
+        xpReward: 45,
+        isBoss: false,
+        questions: JSON.parse(JSON.stringify(selected)),
+        index: 0,
+        correctCount: 0,
+        answered: false,
+        selectedOption: null,
+        classifyAssignments: {},
+        selectedClassifyIdx: null
+      };
+
+      openLessonModal();
+    }
+
+    function startPlacementCheck() {
+      const diagnosticQuestions = [
+        ALL_QUESTIONS.find(q => q.id === "q-m1"),
+        ALL_QUESTIONS.find(q => q.id === "q-e1"),
+        ALL_QUESTIONS.find(q => q.id === "q-r1"),
+        ALL_QUESTIONS.find(q => q.id === "q-a1")
+      ].filter(Boolean);
+
+      activeSession = {
+        mode: "placement",
+        lessonId: "placement",
+        title: "Agile Placement Check",
+        xpReward: 90,
+        isBoss: false,
+        questions: JSON.parse(JSON.stringify(diagnosticQuestions)),
+        index: 0,
+        correctCount: 0,
+        answered: false,
+        selectedOption: null,
+        classifyAssignments: {},
+        selectedClassifyIdx: null
+      };
+
+      openLessonModal();
+    }
+
+    function startSpacedRepetitionSession() {
+      const dueIds = Object.keys(state.reviewQueue);
+      if (dueIds.length === 0) {
+        showToast("No weak spots due! Try Commute Express instead.");
+        return;
+      }
+      const dueQuestions = dueIds.map(id => ALL_QUESTIONS.find(q => q.id === id)).filter(Boolean);
+
+      activeSession = {
+        mode: "review",
+        lessonId: "review",
+        title: "Spaced Repetition Drill",
+        xpReward: 40,
+        isBoss: false,
+        questions: JSON.parse(JSON.stringify(dueQuestions)),
+        index: 0,
+        correctCount: 0,
+        answered: false,
+        selectedOption: null,
+        classifyAssignments: {},
+        selectedClassifyIdx: null
+      };
+
+      openLessonModal();
+    }
+
+    function openLessonModal() {
+      document.getElementById("lesson-modal").classList.remove("hidden");
+      renderCurrentQuestion();
+    }
+
+    function closeLessonModal() {
+      document.getElementById("lesson-modal").classList.add("hidden");
+      activeSession = null;
+      renderAll();
+    }
+
+    function renderCurrentQuestion() {
+      if (!activeSession) return;
+      const total = activeSession.questions.length;
+      const idx = activeSession.index;
+
+      if (idx >= total) {
+        renderSessionComplete();
+        return;
+      }
+
+      const q = activeSession.questions[idx];
+      activeSession.answered = false;
+      activeSession.selectedOption = null;
+      activeSession.classifyAssignments = {};
+      activeSession.selectedClassifyIdx = null;
+
+      // Progress & Boss Meters
+      document.getElementById("lesson-progress-bar").style.width = `${Math.round((idx / total) * 100)}%`;
+      document.getElementById("lesson-step-counter").textContent = `${idx + 1} / ${total}`;
+
+      const bossBar = document.getElementById("boss-meters-bar");
+      if (activeSession.isBoss) {
+        bossBar.classList.remove("hidden");
+        updateBossMetersUI();
+      } else {
+        bossBar.classList.add("hidden");
+      }
+
+      // Reset Footer
+      const footer = document.getElementById("lesson-footer");
+      footer.className = "border-t-2 border-slate-200 bg-white px-4 sm:px-6 py-4 transition-colors";
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("footer-spacer").classList.remove("hidden");
+      setPrimaryBtnState("disabled", "Check Answer");
+
+      const body = document.getElementById("lesson-body");
+
+      if (q.kind === "classify") {
+        body.innerHTML = `
+          <div class="space-y-4 animate-pop">
+            <div class="inline-flex items-center gap-2 bg-sky-50 text-sky-700 px-3 py-1 rounded-full text-xs font-extrabold">
+              <span>${q.domain} • Tap to Sort</span>
+            </div>
+            <h2 class="text-lg sm:text-2xl font-black text-slate-900 leading-snug">${q.prompt}</h2>
+            <p class="text-xs text-slate-500">Tap a statement card below, then tap the target bucket column.</p>
+
+            <div id="classify-pool" class="space-y-2">
+              ${q.items.map((item, i) => `
+                <button id="c-item-${i}" onclick="selectClassifyItem(${i})" class="w-full min-h-[48px] text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-400 font-semibold text-xs sm:text-sm transition shadow-2xs">
+                  ${item.text}
+                </button>
+              `).join("")}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div onclick="assignToBucket('agile')" class="cursor-pointer min-h-[115px] rounded-3xl border-2 border-dashed border-emerald-400 bg-emerald-50/50 p-4 transition hover:bg-emerald-50">
+                <div class="text-xs font-black uppercase tracking-wider text-emerald-800 mb-2">✓ Agile / Scrum Practice</div>
+                <div id="bucket-agile" class="space-y-1.5 text-xs"></div>
+              </div>
+              <div onclick="assignToBucket('waterfall')" class="cursor-pointer min-h-[115px] rounded-3xl border-2 border-dashed border-amber-400 bg-amber-50/50 p-4 transition hover:bg-amber-50">
+                <div class="text-xs font-black uppercase tracking-wider text-amber-800 mb-2">⇄ Traditional / Kanban Flow</div>
+                <div id="bucket-waterfall" class="space-y-1.5 text-xs"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const scenarioBanner = (q.kind === "scenario" || q.kind === "boss")
+          ? `
+            <div class="bg-slate-900 text-white rounded-3xl p-4 sm:p-5 border border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">
+                  ${q.stage ? q.stage : 'Workplace Role-Play'}
+                </span>
+                <span class="text-[11px] font-bold bg-white/10 px-2.5 py-0.5 rounded-full text-slate-200">
+                  Your Role: ${q.role}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${q.context}</p>
+            </div>
+          `
+          : "";
+
+        body.innerHTML = `
+          <div class="space-y-4 animate-pop">
+            <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-extrabold">
+              <span>${q.domain}</span>
+            </div>
+            ${scenarioBanner}
+            <h2 class="text-lg sm:text-2xl font-black text-slate-900 leading-snug">${q.prompt}</h2>
+            <div class="space-y-2.5 pt-1">
+              ${q.options.map((opt, i) => `
+                <button id="opt-btn-${i}" onclick="selectMcqOption(${i})" class="btn-3d w-full min-h-[54px] text-left p-4 rounded-2xl border-2 border-b-4 border-slate-200 bg-white hover:bg-slate-50 font-semibold text-xs sm:text-sm text-slate-800 flex items-center gap-3.5 transition">
+                  <span class="w-7 h-7 rounded-lg border-2 border-slate-300 flex items-center justify-center text-xs font-extrabold text-slate-500 shrink-0">
+                    ${String.fromCharCode(65 + i)}
+                  </span>
+                  <span class="leading-snug">${opt}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function selectMcqOption(idx) {
+      if (!activeSession || activeSession.answered) return;
+      activeSession.selectedOption = idx;
+
+      const q = activeSession.questions[activeSession.index];
+      q.options.forEach((_, i) => {
+        const btn = document.getElementById(`opt-btn-${i}`);
+        if (i === idx) {
+          btn.className = "btn-3d w-full min-h-[54px] text-left p-4 rounded-2xl border-2 border-b-4 border-sky-500 bg-sky-50 font-bold text-xs sm:text-sm text-sky-950 flex items-center gap-3.5 transition";
+        } else {
+          btn.className = "btn-3d w-full min-h-[54px] text-left p-4 rounded-2xl border-2 border-b-4 border-slate-200 bg-white hover:bg-slate-50 font-semibold text-xs sm:text-sm text-slate-800 flex items-center gap-3.5 transition";
+        }
+      });
+
+      setPrimaryBtnState("ready", "Check Answer");
+    }
+
+    function selectClassifyItem(itemIdx) {
+      if (!activeSession || activeSession.answered) return;
+      activeSession.selectedClassifyIdx = itemIdx;
+      const q = activeSession.questions[activeSession.index];
+      q.items.forEach((_, i) => {
+        const el = document.getElementById(`c-item-${i}`);
+        if (!el) return;
+        if (i === itemIdx) {
+          el.classList.add("border-sky-500", "bg-sky-50", "ring-2", "ring-sky-300");
+        } else {
+          el.classList.remove("border-sky-500", "bg-sky-50", "ring-2", "ring-sky-300");
+        }
+      });
+    }
+
+    function assignToBucket(bucketName) {
+      if (!activeSession || activeSession.answered) return;
+      const q = activeSession.questions[activeSession.index];
+      let targetIdx = activeSession.selectedClassifyIdx;
+      if (targetIdx === null) {
+        targetIdx = q.items.findIndex((_, i) => !activeSession.classifyAssignments[i]);
+      }
+      if (targetIdx === -1 || targetIdx === undefined) return;
+
+      activeSession.classifyAssignments[targetIdx] = bucketName;
+      activeSession.selectedClassifyIdx = null;
+      renderClassifyBuckets();
+
+      if (Object.keys(activeSession.classifyAssignments).length === q.items.length) {
+        setPrimaryBtnState("ready", "Check Answer");
+      }
+    }
+
+    function unassignClassifyItem(itemIdx) {
+      if (!activeSession || activeSession.answered) return;
+      delete activeSession.classifyAssignments[itemIdx];
+      renderClassifyBuckets();
+      setPrimaryBtnState("disabled", "Check Answer");
+    }
+
+    function renderClassifyBuckets() {
+      const q = activeSession.questions[activeSession.index];
+      const agileEl = document.getElementById("bucket-agile");
+      const waterEl = document.getElementById("bucket-waterfall");
+      agileEl.innerHTML = "";
+      waterEl.innerHTML = "";
+
+      q.items.forEach((item, i) => {
+        const poolBtn = document.getElementById(`c-item-${i}`);
+        const assigned = activeSession.classifyAssignments[i];
+        if (assigned) {
+          poolBtn.classList.add("hidden");
+          const chip = document.createElement("div");
+          chip.className = "bg-white border border-slate-200 rounded-xl p-2.5 font-semibold text-slate-800 shadow-2xs flex items-center justify-between gap-2";
+          chip.innerHTML = `<span>${item.text}</span><button onclick="event.stopPropagation(); unassignClassifyItem(${i})" class="text-slate-400 hover:text-rose-500 font-bold px-1.5 py-0.5">✕</button>`;
+          (assigned === "agile" ? agileEl : waterEl).appendChild(chip);
+        } else {
+          poolBtn.classList.remove("hidden", "border-sky-500", "bg-sky-50", "ring-2", "ring-sky-300");
+        }
+      });
+    }
+
+    function setPrimaryBtnState(mode, label) {
+      const btn = document.getElementById("lesson-primary-btn");
+      btn.textContent = label;
+      if (mode === "disabled") {
+        btn.disabled = true;
+        btn.className = "btn-3d w-full sm:w-auto min-w-[170px] min-h-[52px] bg-slate-200 text-slate-400 font-extrabold text-sm uppercase tracking-wider px-6 py-3.5 rounded-2xl border-b-4 border-slate-300 cursor-not-allowed";
+      } else if (mode === "ready") {
+        btn.disabled = false;
+        btn.className = "btn-3d w-full sm:w-auto min-w-[170px] min-h-[52px] bg-duo-green hover:bg-emerald-500 text-white font-extrabold text-sm uppercase tracking-wider px-6 py-3.5 rounded-2xl border-b-4 border-duo-greenDark cursor-pointer";
+      } else if (mode === "correct") {
+        btn.disabled = false;
+        btn.className = "btn-3d w-full sm:w-auto min-w-[170px] min-h-[52px] bg-duo-green hover:bg-emerald-500 text-white font-extrabold text-sm uppercase tracking-wider px-6 py-3.5 rounded-2xl border-b-4 border-duo-greenDark cursor-pointer";
+      } else if (mode === "wrong") {
+        btn.disabled = false;
+        btn.className = "btn-3d w-full sm:w-auto min-w-[170px] min-h-[52px] bg-duo-red hover:bg-rose-500 text-white font-extrabold text-sm uppercase tracking-wider px-6 py-3.5 rounded-2xl border-b-4 border-duo-redDark cursor-pointer";
+      }
+    }
+
+    function handleLessonPrimaryAction() {
+      if (!activeSession) return;
+      if (!activeSession.answered) {
+        evaluateCurrentAnswer();
+      } else {
+        activeSession.index += 1;
+        renderCurrentQuestion();
+      }
+    }
+
+    function evaluateCurrentAnswer() {
+      const q = activeSession.questions[activeSession.index];
+      let isCorrect = false;
+
+      if (q.kind === "classify") {
+        isCorrect = q.items.every((item, i) => activeSession.classifyAssignments[i] === item.bucket);
+      } else {
+        isCorrect = activeSession.selectedOption === q.correct;
+        const chosenBtn = document.getElementById(`opt-btn-${activeSession.selectedOption}`);
+        const rightBtn = document.getElementById(`opt-btn-${q.correct}`);
+        if (rightBtn) {
+          rightBtn.className = "w-full min-h-[54px] text-left p-4 rounded-2xl border-2 border-b-4 border-emerald-500 bg-emerald-50 font-bold text-xs sm:text-sm text-emerald-950 flex items-center gap-3.5";
+        }
+        if (!isCorrect && chosenBtn) {
+          chosenBtn.className = "w-full min-h-[54px] text-left p-4 rounded-2xl border-2 border-b-4 border-rose-500 bg-rose-50 font-bold text-xs sm:text-sm text-rose-950 flex items-center gap-3.5 animate-shake";
+        }
+      }
+
+      // Boss meters update
+      if (activeSession.isBoss && q.effects && activeSession.selectedOption !== null) {
+        const eff = q.effects[activeSession.selectedOption];
+        activeSession.meters.morale = Math.max(10, Math.min(100, activeSession.meters.morale + eff.morale));
+        activeSession.meters.value = Math.max(10, Math.min(100, activeSession.meters.value + eff.value));
+        activeSession.meters.empiricism = Math.max(10, Math.min(100, activeSession.meters.empiricism + eff.empiricism));
+        updateBossMetersUI();
+      }
+
+      // Update Domain Stats & Spaced Repetition Queue immediately
+      if (state.domainStats[q.domain]) {
+        state.domainStats[q.domain].total += 1;
+        if (isCorrect) state.domainStats[q.domain].correct += 1;
+      }
+
+      if (isCorrect) {
+        activeSession.correctCount += 1;
+        if (state.reviewQueue[q.id]) {
+          state.reviewQueue[q.id].streak += 1;
+          if (state.reviewQueue[q.id].streak >= 2) {
+            delete state.reviewQueue[q.id];
+          }
+        }
+      } else {
+        state.reviewQueue[q.id] = { streak: 0, missedAt: new Date().toISOString() };
+      }
+
+      // Persist immediately after EVERY answered question so closing mid-commute never loses work
+      saveState();
+
+      activeSession.answered = true;
+
+      // Coaching Feedback Drawer
+      const footer = document.getElementById("lesson-footer");
+      const fbBox = document.getElementById("feedback-box");
+      const fbIcon = document.getElementById("feedback-icon");
+      const fbTitle = document.getElementById("feedback-title");
+      const fbText = document.getElementById("feedback-text");
+
+      document.getElementById("footer-spacer").classList.add("hidden");
+      fbBox.classList.remove("hidden");
+
+      if (isCorrect) {
+        footer.className = "border-t-2 border-emerald-200 bg-emerald-50 px-4 sm:px-6 py-4 transition-colors";
+        fbIcon.className = "w-9 h-9 rounded-full bg-duo-green flex items-center justify-center font-black text-white shrink-0 mt-0.5";
+        fbIcon.textContent = "✓";
+        fbTitle.className = "font-extrabold text-base text-emerald-900";
+        fbTitle.textContent = "Agile Coach Approved!";
+        fbText.className = "text-xs sm:text-sm mt-0.5 leading-relaxed text-emerald-800";
+        fbText.textContent = q.explanation;
+        setPrimaryBtnState("correct", "Continue");
+      } else {
+        footer.className = "border-t-2 border-rose-200 bg-rose-50 px-4 sm:px-6 py-4 transition-colors";
+        fbIcon.className = "w-9 h-9 rounded-full bg-duo-red flex items-center justify-center font-black text-white shrink-0 mt-0.5";
+        fbIcon.textContent = "!";
+        fbTitle.className = "font-extrabold text-base text-rose-900";
+        fbTitle.textContent = "Coach's Tip (Added to Review Queue)";
+        fbText.className = "text-xs sm:text-sm mt-0.5 leading-relaxed text-rose-800";
+        fbText.textContent = q.explanation;
+        setPrimaryBtnState("wrong", "Got It");
+      }
+    }
+
+    function updateBossMetersUI() {
+      const m = activeSession.meters;
+      document.getElementById("meter-morale").style.width = `${m.morale}%`;
+      document.getElementById("val-morale").textContent = `${m.morale}%`;
+      document.getElementById("meter-value").style.width = `${m.value}%`;
+      document.getElementById("val-value").textContent = `${m.value}%`;
+      document.getElementById("meter-empiricism").style.width = `${m.empiricism}%`;
+      document.getElementById("val-empiricism").textContent = `${m.empiricism}%`;
+    }
+
+    function renderSessionComplete() {
+      const total = activeSession.questions.length;
+      const accuracy = Math.round((activeSession.correctCount / total) * 100);
+      const earnedXp = Math.max(15, Math.round(activeSession.xpReward * (activeSession.correctCount / total)));
+
+      state.xp += earnedXp;
+      state.todayLessons += 1;
+      addXpToToday(earnedXp);
+
+      if (activeSession.mode === "lesson") {
+        if (!state.completedLessons.includes(activeSession.lessonId)) {
+          state.completedLessons.push(activeSession.lessonId);
+        }
+        const prevBest = state.bestScores[activeSession.lessonId] || 0;
+        if (accuracy > prevBest) {
+          state.bestScores[activeSession.lessonId] = accuracy;
+        }
+        // Advance lastActiveLessonId to next uncompleted lesson
+        const nextUncompleted = ALL_LESSONS.find(l => !state.completedLessons.includes(l.id));
+        if (nextUncompleted) {
+          state.lastActiveLessonId = nextUncompleted.id;
+        }
+      } else if (activeSession.mode === "commute") {
+        state.commuteDrillsCompleted += 1;
+      } else if (activeSession.mode === "placement" && accuracy >= 75) {
+        ["t1-l1", "t1-l2", "t1-l3"].forEach(id => {
+          if (!state.completedLessons.includes(id)) state.completedLessons.push(id);
+        });
+        const nextTier2 = ALL_LESSONS.find(l => !state.completedLessons.includes(l.id));
+        if (nextTier2) state.lastActiveLessonId = nextTier2.id;
+      }
+
+      saveState();
+
+      document.getElementById("lesson-progress-bar").style.width = "100%";
+      document.getElementById("boss-meters-bar").classList.add("hidden");
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("footer-spacer").classList.remove("hidden");
+
+      const footer = document.getElementById("lesson-footer");
+      footer.className = "border-t-2 border-slate-200 bg-white px-4 sm:px-6 py-4";
+      const btn = document.getElementById("lesson-primary-btn");
+      btn.textContent = "Save & Continue";
+      btn.disabled = false;
+      btn.className = "btn-3d w-full sm:w-auto min-w-[180px] min-h-[52px] bg-duo-green hover:bg-emerald-500 text-white font-extrabold text-sm uppercase tracking-wider px-6 py-3.5 rounded-2xl border-b-4 border-duo-greenDark cursor-pointer";
+      btn.onclick = () => {
+        btn.onclick = handleLessonPrimaryAction;
+        closeLessonModal();
+      };
+
+      const placementMsg = (activeSession.mode === "placement" && accuracy >= 75)
+        ? `<div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold px-4 py-2.5 rounded-2xl">Placement Passed! All Tier 1 modules unlocked & saved.</div>`
+        : "";
+
+      document.getElementById("lesson-body").innerHTML = `
+        <div class="text-center space-y-5 py-6 animate-pop">
+          <div class="w-20 h-20 rounded-3xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-4xl mx-auto shadow-sm">
+            🏆
+          </div>
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Progress Stored & Recorded</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">${activeSession.title}</h2>
+          </div>
+          ${placementMsg}
+          <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto">
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-4">
+              <div class="text-xs font-extrabold uppercase text-sky-600">XP Earned</div>
+              <div class="text-2xl font-black text-sky-900 mt-1">+${earnedXp} XP</div>
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-4">
+              <div class="text-xs font-extrabold uppercase text-emerald-600">Accuracy</div>
+              <div class="text-2xl font-black text-emerald-900 mt-1">${accuracy}%</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+            Your updated XP, streak, and mastery stats are saved locally${cloudSync.accessToken ? " and syncing to your Google Drive" : ""} so you can pick up right where you stopped anytime.
+          </p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. SETTINGS, RESET CONFIRMATION & TOAST HELPERS
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById("settings-name-input").value = state.learnerName;
+      const cidInput = document.getElementById("settings-client-id-input");
+      if (cidInput) cidInput.value = cloudSync.clientId;
+      updateCloudSyncUI();
+      document.getElementById("settings-modal").classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settings-modal").classList.add("hidden");
+    }
+
+    function saveLearnerNameFromSettings() {
+      const val = document.getElementById("settings-name-input").value.trim();
+      if (val) {
+        state.learnerName = val;
+        saveState();
+        closeSettingsModal();
+        showToast("Certificate name updated & saved!");
+      }
+    }
+
+    function openResetConfirmModal() {
+      document.getElementById("reset-confirm-modal").classList.remove("hidden");
+    }
+
+    function closeResetConfirmModal() {
+      document.getElementById("reset-confirm-modal").classList.add("hidden");
+    }
+
+    function executeFullReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeResetConfirmModal();
+      showToast("All progress has been reset.");
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById("toast-banner");
+      document.getElementById("toast-message").textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 3400);
+    }
+
+    // Initialize App on Load
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.location.protocol === "file:") {
+        const warnEl = document.getElementById("file-protocol-warning");
+        if (warnEl) warnEl.classList.remove("hidden");
+      }
+      renderAll();
+      updateCloudSyncUI();
+      setTimeout(() => {
+        initGoogleTokenClient();
+      }, 600);
+    });
+  </script>
+</body>
+</html>
